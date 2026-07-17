@@ -1,18 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
+import { PERSONAS } from "@/content/power-rule";
+import type { PersonaId } from "@/lib/domain/types";
+import { useLiveSession } from "@/lib/live/useLiveSession";
 
-const PERSONA_NAMES: Record<string, string> = {
-  quick: "Sam · quick study",
-  average: "Sam · steady learner",
-  struggling: "Sam · needs coaching",
-};
+function asPersonaId(value: string | null): PersonaId {
+  return value === "quick" || value === "struggling" ? value : "average";
+}
 
 export function SessionShell() {
   const params = useSearchParams();
-  const persona = params.get("persona") ?? "average";
-  const studentLabel = PERSONA_NAMES[persona] ?? PERSONA_NAMES.average;
+  const persona = asPersonaId(params.get("persona"));
+  const studentLabel = PERSONAS[persona].displayName;
+
+  const live = useLiveSession(persona);
+  const transcriptRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    transcriptRef.current?.scrollTo({
+      top: transcriptRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [live.transcript]);
 
   return (
     <main className="flex-1 flex flex-col h-dvh">
@@ -40,13 +52,19 @@ export function SessionShell() {
             </span>
           </div>
           <div className="flex-1 flex items-center justify-center text-ink/35 text-sm">
-            Worksheet appears here once the lesson starts.
+            {live.status === "live"
+              ? "Introduce the topic — the worksheet opens once Sam is ready."
+              : "Worksheet appears here once the lesson starts."}
           </div>
         </section>
 
         {/* Call rail */}
         <aside className="w-64 shrink-0 m-4 ml-2 flex flex-col gap-3">
-          <div className="rounded-xl bg-board-deep border border-board-line aspect-video flex flex-col items-center justify-center gap-2">
+          <div
+            className={`rounded-xl bg-board-deep border border-board-line aspect-video flex flex-col items-center justify-center gap-2 ${
+              live.studentSpeaking ? "speaking border-gold/60" : ""
+            }`}
+          >
             <div className="size-12 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold font-[family-name:var(--font-display)] text-lg">
               S
             </div>
@@ -56,30 +74,80 @@ export function SessionShell() {
             <div className="size-12 rounded-full bg-chalk/10 border border-chalk/30 flex items-center justify-center text-chalk font-[family-name:var(--font-display)] text-lg">
               You
             </div>
-            <p className="text-xs text-chalk-dim">Teacher</p>
+            <p className="text-xs text-chalk-dim">
+              Teacher{live.muted ? " · muted" : ""}
+            </p>
           </div>
 
-          <div className="flex-1 rounded-xl bg-board-deep/60 border border-board-line p-3 overflow-y-auto">
+          <div
+            ref={transcriptRef}
+            className="flex-1 rounded-xl bg-board-deep/60 border border-board-line p-3 overflow-y-auto"
+          >
             <p className="text-xs uppercase tracking-widest text-chalk-dim mb-2">
               Transcript
             </p>
-            <p className="text-sm text-chalk-dim/70 italic">
-              The conversation will appear here.
-            </p>
+            {live.transcript.length === 0 ? (
+              <p className="text-sm text-chalk-dim/70 italic">
+                {live.status === "live"
+                  ? "Say hi to Sam — you're live."
+                  : "The conversation will appear here."}
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {live.transcript.map((entry, i) => (
+                  <p key={i} className="text-sm leading-snug">
+                    <span
+                      className={
+                        entry.role === "student" ? "text-gold" : "text-chalk-dim"
+                      }
+                    >
+                      {entry.role === "student" ? "Sam" : "You"}:
+                    </span>{" "}
+                    <span className="text-chalk/90">{entry.text}</span>
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
+
+          {live.error && (
+            <p className="text-xs text-alert bg-alert/10 border border-alert/30 rounded-lg p-2.5">
+              {live.error}
+            </p>
+          )}
         </aside>
       </div>
 
       {/* Control bar */}
       <footer className="flex items-center justify-center gap-3 pb-5">
-        <button
-          type="button"
-          className="px-5 py-2.5 rounded-full bg-gold text-ink font-medium hover:bg-gold-deep transition-colors"
-        >
-          Start lesson
-        </button>
+        {live.status === "idle" || live.status === "error" ? (
+          <button
+            type="button"
+            onClick={live.start}
+            className="px-5 py-2.5 rounded-full bg-gold text-ink font-medium hover:bg-gold-deep transition-colors"
+          >
+            {live.status === "error" ? "Retry" : "Start lesson"}
+          </button>
+        ) : live.status === "connecting" ? (
+          <button
+            type="button"
+            disabled
+            className="px-5 py-2.5 rounded-full bg-gold/60 text-ink font-medium"
+          >
+            Connecting…
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={live.toggleMute}
+            className="px-5 py-2.5 rounded-full bg-board-deep border border-board-line text-chalk font-medium hover:border-chalk-dim transition-colors"
+          >
+            {live.muted ? "Unmute" : "Mute"}
+          </button>
+        )}
         <Link
           href="/"
+          onClick={live.stop}
           className="px-5 py-2.5 rounded-full bg-alert/90 text-chalk font-medium hover:bg-alert transition-colors"
         >
           End session
