@@ -1,16 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import {
   BookOpen,
-  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  PhoneOff,
   RotateCcw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
@@ -33,6 +31,9 @@ interface Props {
   studentLabel: string;
   onRestart: () => void;
   restartDisabled: boolean;
+  onEnd: () => void;
+  endDisabled: boolean;
+  endLabel: string;
 }
 
 function SidebarDetails({
@@ -40,6 +41,9 @@ function SidebarDetails({
   studentLabel,
   onRestart,
   restartDisabled,
+  onEnd,
+  endDisabled,
+  endLabel,
 }: Omit<Props, "open" | "onOpenChange">) {
   return (
     <>
@@ -65,7 +69,7 @@ function SidebarDetails({
         </div>
       </div>
 
-      <Separator className="my-6 bg-white/10" />
+      <div className="h-8" />
 
       <dl className="space-y-5 text-xs">
         <div>
@@ -90,13 +94,15 @@ function SidebarDetails({
           <RotateCcw className="size-4" />
           Restart lesson
         </button>
-        <Link
-          href="/"
-          className="flex h-9 items-center gap-2 rounded-md px-2 text-sm text-foreground/75 transition-colors duration-150 hover:bg-white/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+        <button
+          type="button"
+          onClick={onEnd}
+          disabled={endDisabled}
+          className="flex h-9 items-center gap-2 rounded-md px-2 text-sm text-foreground/75 transition-colors duration-150 hover:bg-white/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 disabled:pointer-events-none disabled:opacity-45"
         >
-          <LogOut className="size-4" />
-          Exit to lobby
-        </Link>
+          <PhoneOff className="size-4" />
+          {endLabel}
+        </button>
       </div>
     </>
   );
@@ -109,12 +115,15 @@ export function SessionSidebar({
   studentLabel,
   onRestart,
   restartDisabled,
+  onEnd,
+  endDisabled,
+  endLabel,
 }: Props) {
   return (
     <>
       <aside
-        className={`hidden h-full shrink-0 flex-col overflow-hidden rounded-sm border border-white/8 bg-rail transition-[width] duration-200 lg:flex ${
-          open ? "w-60 p-4" : "w-12 items-center py-3"
+        className={`hidden h-dvh shrink-0 flex-col overflow-hidden bg-sidebar-surface transition-[width] duration-200 lg:flex ${
+          open ? "w-60 p-4" : "w-14 items-center py-3"
         }`}
       >
         <Tooltip>
@@ -145,6 +154,9 @@ export function SessionSidebar({
               studentLabel={studentLabel}
               onRestart={onRestart}
               restartDisabled={restartDisabled}
+              onEnd={onEnd}
+              endDisabled={endDisabled}
+              endLabel={endLabel}
             />
           </div>
         ) : (
@@ -169,22 +181,25 @@ export function SessionSidebar({
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <Link
-                    href="/"
-                    className="flex size-8 items-center justify-center rounded-md text-foreground/70 transition-colors duration-150 hover:bg-white/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={onEnd}
+                    disabled={endDisabled}
+                    className="text-foreground/70 hover:bg-white/8 hover:text-foreground"
                   />
                 }
               >
-                <LogOut className="size-4" />
-                <span className="sr-only">Exit to lobby</span>
+                <PhoneOff />
+                <span className="sr-only">{endLabel}</span>
               </TooltipTrigger>
-              <TooltipContent side="right">Exit to lobby</TooltipContent>
+              <TooltipContent side="right">{endLabel}</TooltipContent>
             </Tooltip>
           </div>
         )}
       </aside>
 
-      <div className="absolute left-0 top-0 z-30 lg:hidden">
+      <div className="absolute left-2 top-2 z-30 lg:hidden">
         <Sheet>
           <SheetTrigger
             render={
@@ -200,7 +215,7 @@ export function SessionSidebar({
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="w-[280px] border-white/10 bg-rail text-foreground sm:max-w-[280px]"
+            className="w-[280px] border-0 bg-sidebar-surface text-foreground sm:max-w-[280px]"
           >
             <SheetHeader>
               <SheetTitle className="text-foreground">
@@ -216,6 +231,9 @@ export function SessionSidebar({
                 studentLabel={studentLabel}
                 onRestart={onRestart}
                 restartDisabled={restartDisabled}
+                onEnd={onEnd}
+                endDisabled={endDisabled}
+                endLabel={endLabel}
               />
             </div>
           </SheetContent>

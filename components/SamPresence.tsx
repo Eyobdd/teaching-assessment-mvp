@@ -14,7 +14,7 @@ export function SamPresence({
   personaLabel,
 }: Props) {
   return (
-    <section className="relative flex min-h-36 items-center justify-center overflow-hidden rounded-sm border border-white/8 bg-[#30302e]">
+    <section className="relative flex min-h-0 items-center justify-center overflow-hidden bg-sam-surface">
       <div
         className={`flex size-16 items-center justify-center rounded-full border bg-white/[0.04] transition-[border-color,transform] duration-150 ${
           speaking ? "scale-105 border-signal" : "border-white/15"

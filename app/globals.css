@@ -39,6 +39,9 @@
   --sidebar-ring: #829475;
   --canvas: #1d1d1c;
   --rail: #252523;
+  --sidebar-surface: #262624;
+  --sam-surface: #292927;
+  --control-surface: #151514;
   --paper: #f3f1eb;
   --paper-ink: #20201e;
   --paper-line: #d8d5cd;
@@ -48,6 +51,9 @@
 @theme inline {
   --color-canvas: var(--canvas);
   --color-rail: var(--rail);
+  --color-sidebar-surface: var(--sidebar-surface);
+  --color-sam-surface: var(--sam-surface);
+  --color-control-surface: var(--control-surface);
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
   --color-paper-line: var(--paper-line);

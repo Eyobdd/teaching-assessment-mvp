@@ -63,10 +63,21 @@ export function SessionShell() {
     live.activity === "listening" ||
     live.activity === "thinking" ||
     live.activity === "speaking";
+  const sessionStarted =
+    connected ||
+    live.activity === "connecting" ||
+    live.transcript.length > 0;
+  const endLabel = assessing
+    ? "Scoring…"
+    : live.sessionState.phase === "wrap_up"
+      ? "End session & view feedback"
+      : sessionStarted
+        ? "End session"
+        : "Leave session";
 
   async function endSession() {
     live.stop();
-    if (live.transcript.length === 0) {
+    if (!sessionStarted) {
       router.push("/");
       return;
     }
@@ -109,31 +120,31 @@ export function SessionShell() {
   }
 
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-canvas text-foreground lg:h-dvh lg:overflow-hidden">
-      <div className="relative flex min-h-dvh gap-3 p-5 lg:h-full lg:min-h-0 lg:p-6">
-        <SessionSidebar
-          open={sidebarOpen}
-          onOpenChange={setSidebarOpen}
-          session={live.sessionState}
-          studentLabel={studentLabel}
-          onRestart={live.restart}
-          restartDisabled={live.activity === "connecting"}
-        />
+    <main className="relative flex min-h-dvh overflow-x-hidden bg-canvas text-foreground lg:h-dvh lg:overflow-hidden">
+      <SessionSidebar
+        open={sidebarOpen}
+        onOpenChange={setSidebarOpen}
+        session={live.sessionState}
+        studentLabel={studentLabel}
+        onRestart={live.restart}
+        restartDisabled={live.activity === "connecting"}
+        onEnd={endSession}
+        endDisabled={assessing}
+        endLabel={endLabel}
+      />
 
-        <div className="relative flex min-w-0 flex-1 flex-col pt-12 lg:pt-0">
-          <div className="grid min-h-0 flex-1 gap-3 pb-16 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <section className="min-h-[68dvh] min-w-0 overflow-hidden rounded-sm border border-black/10 bg-paper text-paper-ink lg:min-h-0">
+      <div className="relative flex min-w-0 flex-1 flex-col px-4 pb-8 pt-16 lg:min-h-0 lg:pt-4">
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <section className="relative min-h-[68dvh] min-w-0 overflow-hidden bg-paper text-paper-ink lg:min-h-0">
               <LessonWorkspace
                 session={live.sessionState}
                 onContinue={live.continueToWorksheet}
                 onAdvanceProblem={live.advanceToNextProblem}
-                onEndSession={endSession}
                 connected={connected}
-                ending={assessing}
               />
             </section>
 
-            <div className="grid min-h-[620px] min-w-0 grid-rows-[10rem_minmax(0,1fr)] gap-3 lg:min-h-0">
+            <div className="grid min-h-[620px] min-w-0 grid-rows-[8rem_minmax(0,1fr)] gap-4 lg:min-h-0">
               <SamPresence
                 speaking={live.studentSpeaking}
                 activityLabel={activity.label}
@@ -148,9 +159,9 @@ export function SessionShell() {
                 onViewportScroll={updateTranscriptPin}
               />
             </div>
-          </div>
+        </div>
 
-          <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:absolute lg:bottom-0 lg:px-0">
+          <div className="fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:absolute lg:bottom-1 lg:left-0 lg:right-[336px] lg:px-0">
             <VoiceControlBar
               activity={live.activity}
               activityLabel={activity.label}
@@ -159,12 +170,12 @@ export function SessionShell() {
               micLevel={live.micLevel}
               assessing={assessing}
               wrapUp={live.sessionState.phase === "wrap_up"}
+              endLabel={endLabel}
               onStart={live.start}
               onToggleMute={live.toggleMute}
               onEnd={endSession}
             />
           </div>
-        </div>
       </div>
     </main>
   );

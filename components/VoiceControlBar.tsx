@@ -15,6 +15,7 @@ interface Props {
   micLevel: number;
   assessing: boolean;
   wrapUp: boolean;
+  endLabel: string;
   onStart: () => void;
   onToggleMute: () => void;
   onEnd: () => void;
@@ -28,6 +29,7 @@ export function VoiceControlBar({
   micLevel,
   assessing,
   wrapUp,
+  endLabel,
   onStart,
   onToggleMute,
   onEnd,
@@ -36,18 +38,14 @@ export function VoiceControlBar({
     activity === "ready" || activity === "ended" || activity === "error";
 
   return (
-    <div className="pointer-events-auto flex max-w-[calc(100vw-2rem)] items-center gap-1.5 rounded-full border border-white/12 bg-[#151514] p-1.5 text-foreground">
-      {canStart ? (
-        <Button
-          size="lg"
-          onClick={onStart}
-          className="rounded-full px-4"
-        >
-          <Play />
-          {activity === "error" ? "Try again" : "Start lesson"}
-        </Button>
-      ) : (
-        <div className="flex h-9 items-center gap-2 px-3">
+    <div className="pointer-events-auto flex h-14 w-full items-center justify-between gap-2 rounded-[1.75rem] bg-control-surface px-2.5 text-foreground shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:w-[clamp(30rem,65%,40rem)] sm:px-3">
+      <div className="hidden min-w-0 flex-1 items-center gap-2 px-2 sm:flex">
+        {canStart ? (
+          <span className="truncate text-sm text-foreground/65">
+            Ready when you are
+          </span>
+        ) : (
+          <>
           <div className="flex h-4 items-end gap-0.5" aria-hidden="true">
             {[1, 2, 3, 4, 5].map((bar) => (
               <span
@@ -62,53 +60,56 @@ export function VoiceControlBar({
           <span className="hidden text-xs text-foreground/65 sm:inline">
             {activity === "connecting" ? "Connecting…" : activityLabel}
           </span>
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-lg"
-              disabled={!connected}
-              onClick={onToggleMute}
-              className="rounded-full text-foreground hover:bg-white/10 hover:text-foreground"
-            />
-          }
-        >
-          {muted ? <MicOff /> : <Mic />}
-          <span className="sr-only">{muted ? "Unmute" : "Mute"}</span>
-        </TooltipTrigger>
-        <TooltipContent>
-          {muted ? "Unmute microphone" : "Mute microphone"}
-        </TooltipContent>
-      </Tooltip>
+      <div className="ml-auto flex items-center gap-1">
+        {canStart && (
+          <Button size="lg" onClick={onStart} className="rounded-full px-4">
+            <Play />
+            {activity === "error" ? "Try again" : "Start lesson"}
+          </Button>
+        )}
 
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant={wrapUp ? "default" : "destructive"}
-              size={wrapUp ? "lg" : "icon-lg"}
-              onClick={onEnd}
-              disabled={assessing}
-              className="rounded-full"
-            />
-          }
-        >
-          <PhoneOff />
-          {wrapUp && (
-            <span>{assessing ? "Scoring…" : "View feedback"}</span>
-          )}
-          <span className="sr-only">
-            {assessing ? "Scoring session" : "End session"}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>
-          {assessing ? "Scoring session" : "End session"}
-        </TooltipContent>
-      </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                disabled={!connected}
+                onClick={onToggleMute}
+                className="rounded-full text-foreground hover:bg-white/10 hover:text-foreground"
+              />
+            }
+          >
+            {muted ? <MicOff /> : <Mic />}
+            <span className="sr-only">{muted ? "Unmute" : "Mute"}</span>
+          </TooltipTrigger>
+          <TooltipContent>
+            {muted ? "Unmute microphone" : "Mute microphone"}
+          </TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant={wrapUp ? "default" : "destructive"}
+                size="lg"
+                onClick={onEnd}
+                disabled={assessing}
+                className="rounded-full px-3 sm:px-4"
+              />
+            }
+          >
+            <PhoneOff />
+            <span>{endLabel}</span>
+          </TooltipTrigger>
+          <TooltipContent>{endLabel}</TooltipContent>
+        </Tooltip>
+      </div>
     </div>
   );
 }

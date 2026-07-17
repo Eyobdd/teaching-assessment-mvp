@@ -24,18 +24,14 @@ interface Props {
   session: SessionState;
   onContinue: () => void;
   onAdvanceProblem: () => void;
-  onEndSession: () => void;
   connected: boolean;
-  ending: boolean;
 }
 
 export function LessonWorkspace({
   session,
   onContinue,
   onAdvanceProblem,
-  onEndSession,
   connected,
-  ending,
 }: Props) {
   const worksheetOpen =
     session.phase === "worksheet" || session.phase === "wrap_up";
@@ -43,7 +39,7 @@ export function LessonWorkspace({
 
   if (!worksheetOpen) {
     return (
-      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:py-10 lg:px-16">
+      <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
         <article className="mx-auto max-w-3xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 1 / Explain
@@ -134,7 +130,7 @@ export function LessonWorkspace({
     ).size;
 
     return (
-      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:py-10 lg:px-16">
+      <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
         <article className="mx-auto flex min-h-full max-w-3xl flex-col">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 3 / Reflect
@@ -159,19 +155,17 @@ export function LessonWorkspace({
               session when you are satisfied.
             </p>
 
-            <div className="mt-10 grid gap-5 border-y border-paper-line py-6 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div className="mt-10 border-y border-paper-line py-6">
               <div>
                 <p className="text-sm font-medium text-paper-ink">
                   Ready for your teaching feedback?
                 </p>
                 <p className="mt-1 text-sm leading-6 text-paper-ink/65">
-                  Ending generates a scorecard from the full conversation and
-                  Sam&apos;s worksheet attempts.
+                  Use <strong>End session &amp; view feedback</strong> in the
+                  control bar below. It will build a scorecard from the full
+                  conversation and Sam&apos;s worksheet attempts.
                 </p>
               </div>
-              <Button onClick={onEndSession} disabled={ending} size="lg">
-                {ending ? "Building scorecard…" : "End session & view feedback"}
-              </Button>
             </div>
           </div>
         </article>
@@ -190,7 +184,7 @@ export function LessonWorkspace({
     session.currentProblemIndex === session.content.problems.length - 1;
 
   return (
-    <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:py-10 lg:px-16">
+    <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
       <article className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
