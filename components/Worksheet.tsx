@@ -24,14 +24,18 @@ interface Props {
   session: SessionState;
   onContinue: () => void;
   onAdvanceProblem: () => void;
+  onEndSession: () => void;
   connected: boolean;
+  ending: boolean;
 }
 
 export function LessonWorkspace({
   session,
   onContinue,
   onAdvanceProblem,
+  onEndSession,
   connected,
+  ending,
 }: Props) {
   const worksheetOpen =
     session.phase === "worksheet" || session.phase === "wrap_up";
@@ -122,6 +126,59 @@ export function LessonWorkspace({
     );
   }
 
+  if (session.phase === "wrap_up") {
+    const correctProblems = new Set(
+      session.attempts
+        .filter((attempt) => attempt.correct)
+        .map((attempt) => attempt.problemId),
+    ).size;
+
+    return (
+      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:py-10 lg:px-16">
+        <article className="mx-auto flex min-h-full max-w-3xl flex-col">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
+            Part 3 / Reflect
+          </p>
+          <Progress
+            value={100}
+            aria-label="Lesson progress"
+            className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
+          />
+
+          <div className="flex flex-1 flex-col justify-center py-14">
+            <div className="flex size-11 items-center justify-center rounded-full border border-paper-ink/20">
+              <Check className="size-5" />
+            </div>
+            <h2 className="mt-7 text-4xl font-medium tracking-[-0.04em] text-paper-ink sm:text-5xl">
+              Practice complete.
+            </h2>
+            <p className="mt-5 max-w-xl text-base leading-7 text-paper-ink/68">
+              Sam worked through {correctProblems} of{" "}
+              {session.content.problems.length} problems. Let them summarize
+              the power rule, ask one final follow-up if you want, then end the
+              session when you are satisfied.
+            </p>
+
+            <div className="mt-10 grid gap-5 border-y border-paper-line py-6 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div>
+                <p className="text-sm font-medium text-paper-ink">
+                  Ready for your teaching feedback?
+                </p>
+                <p className="mt-1 text-sm leading-6 text-paper-ink/65">
+                  Ending generates a scorecard from the full conversation and
+                  Sam&apos;s worksheet attempts.
+                </p>
+              </div>
+              <Button onClick={onEndSession} disabled={ending} size="lg">
+                {ending ? "Building scorecard…" : "End session & view feedback"}
+              </Button>
+            </div>
+          </div>
+        </article>
+      </div>
+    );
+  }
+
   const problem = session.content.problems[session.currentProblemIndex];
   const visibleProblem =
     problem ?? session.content.problems[session.content.problems.length - 1];
@@ -150,13 +207,10 @@ export function LessonWorkspace({
         </div>
         <Progress
           value={
-            session.phase === "wrap_up"
-              ? 100
-              : 20 +
-                ((session.currentProblemIndex +
-                  (readyForNextProblem ? 1 : 0)) /
-                  session.content.problems.length) *
-                  70
+            20 +
+            ((session.currentProblemIndex + (readyForNextProblem ? 1 : 0)) /
+              session.content.problems.length) *
+              70
           }
           aria-label="Lesson progress"
           className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
@@ -217,16 +271,6 @@ export function LessonWorkspace({
             <Button onClick={onAdvanceProblem} size="lg">
               {lastProblem ? "Finish practice" : "Next question"}
             </Button>
-          </div>
-        )}
-        {session.phase === "wrap_up" && (
-          <div className="mt-8 border-t border-paper-line pt-6">
-            <p className="text-sm font-medium text-paper-ink">
-              Practice complete
-            </p>
-            <p className="mt-1 text-sm text-paper-ink/68">
-              Ask Sam to summarize what they learned, then end the session.
-            </p>
           </div>
         )}
       </article>

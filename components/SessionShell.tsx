@@ -127,7 +127,9 @@ export function SessionShell() {
                 session={live.sessionState}
                 onContinue={live.continueToWorksheet}
                 onAdvanceProblem={live.advanceToNextProblem}
+                onEndSession={endSession}
                 connected={connected}
+                ending={assessing}
               />
             </section>
 
