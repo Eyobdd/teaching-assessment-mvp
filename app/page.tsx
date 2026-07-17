@@ -28,7 +28,7 @@ export default function Lobby() {
 
         <div className="grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
           <section className="max-w-xl">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-foreground/45">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-foreground/65">
               Teaching assessment 01
             </p>
             <h1 className="mt-5 text-5xl font-medium leading-[0.98] tracking-[-0.045em] sm:text-7xl">
@@ -36,7 +36,7 @@ export default function Lobby() {
               <br />
               teaching it.
             </h1>
-            <p className="mt-7 max-w-md text-base leading-7 text-foreground/58">
+            <p className="mt-7 max-w-md text-base leading-7 text-foreground/68">
               Explain the power rule to Sam, coach them through four problems,
               and get focused feedback on how clearly you taught.
             </p>
@@ -45,22 +45,22 @@ export default function Lobby() {
           <section className="bg-paper p-6 text-paper-ink sm:p-8">
             <div className="flex items-start justify-between gap-6">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/45">
+                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/65">
                   Today&rsquo;s lesson
                 </p>
                 <h2 className="mt-3 text-2xl font-medium tracking-[-0.025em]">
                   The Power Rule
                 </h2>
               </div>
-              <p className="font-mono text-xs text-paper-ink/45">~10 min</p>
+              <p className="font-mono text-xs text-paper-ink/65">~10 min</p>
             </div>
-            <p className="mt-2 text-sm text-paper-ink/55">
+            <p className="mt-2 text-sm text-paper-ink/68">
               Calculus I · 4 problems · Voice session
             </p>
 
             <Separator className="my-7" />
 
-            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/45">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/65">
               Choose Sam&rsquo;s learning pace
             </p>
             <div className="mt-3">
@@ -68,13 +68,13 @@ export default function Lobby() {
               <Link
                 key={persona.id}
                 href={`/session?persona=${persona.id}`}
-                className="group flex items-center justify-between gap-5 border-b border-paper-line py-4 outline-none transition-colors duration-150 first:border-t hover:text-paper-ink/60 focus-visible:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paper-ink/35"
+                className="group flex items-center justify-between gap-5 border-b border-paper-line py-4 outline-none transition-colors duration-150 first:border-t hover:text-paper-ink/60 focus-visible:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paper-ink/70"
               >
                 <span>
                   <span className="block text-sm font-medium">
                     {persona.name}
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-paper-ink/48">
+                  <span className="mt-1 block text-xs leading-5 text-paper-ink/68">
                     {persona.blurb}
                   </span>
                 </span>
@@ -85,7 +85,7 @@ export default function Lobby() {
           </section>
         </div>
 
-        <p className="text-xs text-foreground/35">
+        <p className="text-xs text-foreground/60">
           Voice and microphone access are required for the assessment.
         </p>
       </div>

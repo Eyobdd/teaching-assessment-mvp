@@ -44,6 +44,7 @@ export function useLiveSession(persona: PersonaId) {
   const sessionRef = useRef<Session | null>(null);
   const micRef = useRef<MicCapture | null>(null);
   const playerRef = useRef<PcmPlayer | null>(null);
+  const connectionIdRef = useRef(0);
 
   const [sessionState, setSessionState] = useState<SessionState>(() =>
     createSession(persona),
@@ -78,13 +79,20 @@ export function useLiveSession(persona: PersonaId) {
   }, [cleanupMedia]);
 
   const stop = useCallback(() => {
+    connectionIdRef.current += 1;
     cleanup();
     setStudentSpeaking(false);
     setMicLevel(0);
     setActivity((a) => (a === "error" ? a : "ended"));
   }, [cleanup]);
 
-  useEffect(() => cleanup, [cleanup]);
+  useEffect(
+    () => () => {
+      connectionIdRef.current += 1;
+      cleanup();
+    },
+    [cleanup],
+  );
 
   const handleToolCalls = useCallback((message: LiveServerMessage) => {
     const calls = message.toolCall?.functionCalls ?? [];
@@ -151,6 +159,9 @@ export function useLiveSession(persona: PersonaId) {
   );
 
   const start = useCallback(async () => {
+    const connectionId = connectionIdRef.current + 1;
+    connectionIdRef.current = connectionId;
+    cleanup();
     setActivity("connecting");
     setError(null);
     stateRef.current = createSession(persona);
@@ -158,16 +169,25 @@ export function useLiveSession(persona: PersonaId) {
     setTranscript([]);
     try {
       const player = new PcmPlayer((speaking) => {
+        if (connectionIdRef.current !== connectionId) return;
         setStudentSpeaking(speaking);
         setActivity(speaking ? "speaking" : "listening");
       });
       // This runs before any network await so browser autoplay policy treats
       // the audio context as user-initiated.
       await player.prepare();
+      if (connectionIdRef.current !== connectionId) {
+        player.close();
+        return;
+      }
       playerRef.current = player;
 
       const res = await fetch("/api/live-token", { method: "POST" });
       const body = await res.json();
+      if (connectionIdRef.current !== connectionId) {
+        player.close();
+        return;
+      }
       if (!res.ok) throw new Error(body.error ?? "Could not create session token");
 
       const ai = new GoogleGenAI({
@@ -184,29 +204,43 @@ export function useLiveSession(persona: PersonaId) {
           tools: [{ functionDeclarations: STUDENT_TOOLS }],
         },
         callbacks: {
-          onmessage: handleMessage,
+          onmessage: (message) => {
+            if (connectionIdRef.current === connectionId) {
+              handleMessage(message);
+            }
+          },
           onerror: (e: ErrorEvent) => {
+            if (connectionIdRef.current !== connectionId) return;
             setError(e.message || "Gemini Live connection failed");
             setActivity("error");
+            connectionIdRef.current += 1;
             cleanup();
           },
           onclose: () => {
+            if (connectionIdRef.current !== connectionId) return;
             cleanupMedia();
             sessionRef.current = null;
             setActivity((a) => (a === "error" ? a : "ended"));
           },
         },
       });
+      if (connectionIdRef.current !== connectionId) {
+        session.close();
+        player.close();
+        return;
+      }
       sessionRef.current = session;
 
       let lastLevelUpdate = 0;
-      micRef.current = await startMicCapture(
+      const mic = await startMicCapture(
         (data) => {
-          sessionRef.current?.sendRealtimeInput({
+          if (connectionIdRef.current !== connectionId) return;
+          session.sendRealtimeInput({
             audio: { data, mimeType: "audio/pcm;rate=16000" },
           });
         },
         (level) => {
+          if (connectionIdRef.current !== connectionId) return;
           const now = performance.now();
           if (now - lastLevelUpdate > 80) {
             lastLevelUpdate = now;
@@ -215,16 +249,29 @@ export function useLiveSession(persona: PersonaId) {
           }
         },
       );
+      if (connectionIdRef.current !== connectionId) {
+        mic.stop();
+        session.close();
+        player.close();
+        return;
+      }
+      micRef.current = mic;
       setActivity("listening");
       session.sendRealtimeInput({
         text: "The lesson has just started. Greet the teacher as Sam and ask them to explain the big idea of the power rule.",
       });
     } catch (e) {
+      if (connectionIdRef.current !== connectionId) return;
+      connectionIdRef.current += 1;
       cleanup();
       setError(e instanceof Error ? e.message : String(e));
       setActivity("error");
     }
   }, [persona, handleMessage, cleanup, cleanupMedia]);
+
+  const restart = useCallback(() => {
+    void start();
+  }, [start]);
 
   const continueToWorksheet = useCallback(() => {
     const next = openWorksheet(stateRef.current);
@@ -269,6 +316,7 @@ export function useLiveSession(persona: PersonaId) {
     micLevel,
     sessionState,
     start,
+    restart,
     stop,
     toggleMute,
     continueToWorksheet,

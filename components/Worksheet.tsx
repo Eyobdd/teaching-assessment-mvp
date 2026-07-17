@@ -39,9 +39,9 @@ export function LessonWorkspace({
 
   if (!worksheetOpen) {
     return (
-      <div className="h-full overflow-y-auto px-7 py-10 sm:px-12 lg:px-16">
+      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:py-10 lg:px-16">
         <article className="mx-auto max-w-3xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/40">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 1 / Explain
           </p>
           <Progress
@@ -53,7 +53,7 @@ export function LessonWorkspace({
           <h2 className="mt-10 text-3xl font-medium tracking-[-0.035em] text-paper-ink sm:text-4xl">
             What does the power rule do?
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-paper-ink/58">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-paper-ink/68">
             Teach Sam the idea before touching a problem. Use the notes below
             as anchors, not a script. Sam will interrupt if something does not
             make sense.
@@ -65,13 +65,13 @@ export function LessonWorkspace({
                 key={item.title}
                 className="grid gap-2 border-t border-paper-line py-5 sm:grid-cols-[3rem_1fr_1.15fr] sm:gap-5"
               >
-                <span className="font-mono text-xs text-paper-ink/35">
+                <span className="font-mono text-xs text-paper-ink/65">
                   0{index + 1}
                 </span>
                 <h3 className="text-sm font-medium text-paper-ink">
                   {item.title}
                 </h3>
-                <p className="text-sm leading-6 text-paper-ink/52">
+                <p className="text-sm leading-6 text-paper-ink/68">
                   {item.detail}
                 </p>
               </article>
@@ -81,7 +81,7 @@ export function LessonWorkspace({
 
           <div className="mt-9">
             {!connected ? (
-              <p className="text-sm text-paper-ink/50">
+              <p className="text-sm text-paper-ink/68">
                 Start the lesson when you are ready. Sam will greet you and ask
                 you to begin.
               </p>
@@ -92,7 +92,7 @@ export function LessonWorkspace({
                     <Check className="size-4" />
                     Sam is ready for practice
                   </p>
-                  <p className="mt-1 text-sm text-paper-ink/50">
+                  <p className="mt-1 text-sm text-paper-ink/68">
                     Keep explaining or move on when you are satisfied.
                   </p>
                 </div>
@@ -111,7 +111,7 @@ export function LessonWorkspace({
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-paper-ink/50">
+              <p className="text-sm text-paper-ink/68">
                 Explain these ideas in your own words. Sam will tell you when
                 they are ready to continue.
               </p>
@@ -133,13 +133,13 @@ export function LessonWorkspace({
     session.currentProblemIndex === session.content.problems.length - 1;
 
   return (
-    <div className="h-full overflow-y-auto px-7 py-10 sm:px-12 lg:px-16">
+    <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:py-10 lg:px-16">
       <article className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/40">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 2 / Practice
           </p>
-          <span className="font-mono text-xs text-paper-ink/40">
+          <span className="font-mono text-xs text-paper-ink/65">
             Question{" "}
             {Math.min(
               session.currentProblemIndex + 1,
@@ -150,23 +150,26 @@ export function LessonWorkspace({
         </div>
         <Progress
           value={
-            20 +
-            ((session.currentProblemIndex + (readyForNextProblem ? 1 : 0)) /
-              session.content.problems.length) *
-              70
+            session.phase === "wrap_up"
+              ? 100
+              : 20 +
+                ((session.currentProblemIndex +
+                  (readyForNextProblem ? 1 : 0)) /
+                  session.content.problems.length) *
+                  70
           }
           aria-label="Lesson progress"
           className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
         />
 
         <div className="mt-14 py-5 sm:py-9">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/38">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Prompt
           </p>
           <p className="mt-5 text-4xl font-medium tracking-[-0.04em] text-paper-ink sm:text-5xl">
             {visibleProblem.prompt}
           </p>
-          <p className="mt-5 text-sm text-paper-ink/48">
+          <p className="mt-5 text-sm text-paper-ink/68">
             Ask Sam how they would begin. Probe the reasoning, not just the
             answer.
           </p>
@@ -174,11 +177,11 @@ export function LessonWorkspace({
 
         <Separator className="mt-8" />
         <div className="min-h-28 py-6">
-          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/38">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/65">
             Sam&apos;s work
           </p>
           {attempts.length === 0 ? (
-            <p className="mt-4 text-sm text-paper-ink/42">
+            <p className="mt-4 text-sm text-paper-ink/65">
               Sam&apos;s attempt will appear here as they talk through it.
             </p>
           ) : (
@@ -195,7 +198,7 @@ export function LessonWorkspace({
                   )}
                   <span
                     className={`font-mono text-base ${
-                      attempt.correct ? "" : "text-paper-ink/40 line-through"
+                      attempt.correct ? "" : "text-paper-ink/65 line-through"
                     }`}
                   >
                     {attempt.answer}
@@ -207,7 +210,7 @@ export function LessonWorkspace({
         </div>
         {readyForNextProblem && (
           <div className="flex flex-col gap-4 border-t border-paper-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-lg text-sm leading-6 text-paper-ink/52">
+            <p className="max-w-lg text-sm leading-6 text-paper-ink/68">
               Sam has a correct answer. Keep probing, or confirm when you are
               satisfied with their reasoning.
             </p>
@@ -221,7 +224,7 @@ export function LessonWorkspace({
             <p className="text-sm font-medium text-paper-ink">
               Practice complete
             </p>
-            <p className="mt-1 text-sm text-paper-ink/50">
+            <p className="mt-1 text-sm text-paper-ink/68">
               Ask Sam to summarize what they learned, then end the session.
             </p>
           </div>

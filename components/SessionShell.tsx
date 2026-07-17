@@ -11,7 +11,7 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -176,23 +176,23 @@ export function SessionShell() {
                   <Separator />
                   <div className="space-y-2 py-6">
                     <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => {
-                        live.stop();
-                        void live.start();
-                      }}
+                      variant="ghost"
+                      className="w-full justify-start border border-border"
+                      onClick={live.restart}
+                      disabled={live.activity === "connecting"}
                     >
                       <RotateCcw />
                       Restart lesson
                     </Button>
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start"
-                      render={<Link href="/" />}
+                    <Link
+                      href="/"
+                      className={buttonVariants({
+                        variant: "ghost",
+                        className: "w-full justify-start",
+                      })}
                     >
                       Exit to lobby
-                    </Button>
+                    </Link>
                   </div>
                 </div>
               </SheetContent>
@@ -232,7 +232,7 @@ export function SessionShell() {
               <p className="mt-2 text-sm font-medium">Sam</p>
               <p
                 aria-live="polite"
-                className="mt-0.5 text-xs text-foreground/45"
+                className="mt-0.5 text-xs text-foreground/65"
               >
                 {activity.label}
               </p>
@@ -246,7 +246,7 @@ export function SessionShell() {
           >
             <div aria-live="polite" className="px-4 pb-6">
               {live.transcript.length === 0 ? (
-                <p className="max-w-[15rem] text-sm leading-6 text-foreground/38">
+                <p className="max-w-[15rem] text-sm leading-6 text-foreground/65">
                   {connected
                     ? "Sam is joining the conversation."
                     : "Start when you are ready. Your conversation will appear here."}
@@ -255,14 +255,14 @@ export function SessionShell() {
                 <div className="space-y-6">
                   {live.transcript.map((entry, index) => (
                     <div key={index}>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/35">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/65">
                         {entry.role === "student" ? "Sam" : "You"}
                       </p>
                       <p
                         className={`mt-1.5 text-sm leading-6 ${
                           entry.role === "student"
                             ? "text-foreground/88"
-                            : "text-foreground/55"
+                            : "text-foreground/68"
                         }`}
                       >
                         {entry.text}
@@ -282,7 +282,7 @@ export function SessionShell() {
 
           <div className="border-t border-white/10 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs text-foreground/38">
+              <span className="text-xs text-foreground/65">
                 {live.muted ? "Microphone off" : "Your microphone"}
               </span>
               <div className="flex h-4 items-end gap-0.5" aria-hidden="true">
