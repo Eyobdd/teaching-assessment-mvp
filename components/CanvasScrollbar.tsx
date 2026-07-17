@@ -130,7 +130,7 @@ export function CanvasScrollbar({ viewportRef, contentKey }: Props) {
   return (
     <div
       ref={trackRef}
-      className={`absolute left-[22px] top-1/2 z-20 hidden h-1/2 w-px -translate-y-1/2 rounded-full bg-white/10 transition-opacity duration-200 lg:block ${
+      className={`absolute left-[22px] top-1/2 z-20 hidden h-[calc(50%_-_72px)] w-px -translate-y-1/2 rounded-full bg-white/10 transition-opacity duration-200 lg:block ${
         scrollable ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
       onPointerDown={(event) => {

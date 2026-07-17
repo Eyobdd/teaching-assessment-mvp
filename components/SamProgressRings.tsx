@@ -96,7 +96,7 @@ export function SamProgressRings({
           fill="none"
           stroke="currentColor"
           strokeWidth={5}
-          className="text-white/[0.08]"
+          className="text-progress-question/15"
         />
         <ProgressCircle
           value={questionProgress}
@@ -111,7 +111,7 @@ export function SamProgressRings({
           fill="none"
           stroke="currentColor"
           strokeWidth={5}
-          className="text-white/[0.08]"
+          className="text-progress-concept/20"
         />
         <ProgressCircle
           value={conceptualProgress}
