@@ -1,7 +1,6 @@
 import { Check, X } from "lucide-react";
 import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { SessionState } from "@/lib/domain/types";
 import {
@@ -41,16 +40,7 @@ export function LessonWorkspace({
         className="canvas-scroll-viewport h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16"
       >
         <article className="mx-auto max-w-3xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
-            Part 1 / Explain
-          </p>
-          <Progress
-            value={20}
-            aria-label="Lesson progress"
-            className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
-          />
-
-          <h2 className="mt-10 text-3xl font-medium tracking-[-0.035em] text-paper-ink sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-medium tracking-[-0.035em] text-paper-ink sm:text-4xl">
             What does the power rule do?
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-paper-ink/68">
@@ -152,15 +142,6 @@ export function LessonWorkspace({
         className="canvas-scroll-viewport h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16"
       >
         <article className="mx-auto flex min-h-full max-w-3xl flex-col">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
-            Part 3 / Reflect
-          </p>
-          <Progress
-            value={100}
-            aria-label="Lesson progress"
-            className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
-          />
-
           <div className="flex flex-1 flex-col justify-center py-14">
             <div className="flex size-11 items-center justify-center rounded-full border border-paper-ink/20">
               <Check className="size-5" />
@@ -216,10 +197,7 @@ export function LessonWorkspace({
       className="canvas-scroll-viewport h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16"
     >
       <article className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between gap-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
-            Part 2 / Practice
-          </p>
+        <div className="flex items-center justify-end">
           <span className="font-mono text-xs text-paper-ink/65">
             Question{" "}
             {Math.min(
@@ -229,18 +207,8 @@ export function LessonWorkspace({
             of {session.content.problems.length}
           </span>
         </div>
-        <Progress
-          value={
-            20 +
-            ((session.currentProblemIndex + (readyForNextProblem ? 1 : 0)) /
-              session.content.problems.length) *
-              70
-          }
-          aria-label="Lesson progress"
-          className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
-        />
 
-        <div className="mt-14 py-5 sm:py-9">
+        <div className="mt-10 py-5 sm:py-9">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Prompt
           </p>

@@ -1,10 +1,12 @@
-import { UserRound } from "lucide-react";
+import { SamProgressRings } from "./SamProgressRings";
 
 interface Props {
   speaking: boolean;
   activityLabel: string;
   activityDotClass: string;
   personaLabel: string;
+  questionProgress: number;
+  conceptualProgress: number;
 }
 
 export function SamPresence({
@@ -12,15 +14,17 @@ export function SamPresence({
   activityLabel,
   activityDotClass,
   personaLabel,
+  questionProgress,
+  conceptualProgress,
 }: Props) {
   return (
-    <section className="relative flex aspect-[5/4] max-h-56 min-h-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-sam-surface">
-      <div
-        className={`flex size-20 items-center justify-center rounded-full border bg-white/[0.04] transition-[border-color,transform] duration-150 ${
-          speaking ? "scale-105 border-signal" : "border-white/15"
-        }`}
-      >
-        <UserRound className="size-8 text-foreground/75" />
+    <section className="relative flex aspect-[5/4] max-h-56 min-h-44 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-sam-surface">
+      <div className="pb-10">
+        <SamProgressRings
+          speaking={speaking}
+          questionProgress={questionProgress}
+          conceptualProgress={conceptualProgress}
+        />
       </div>
 
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">

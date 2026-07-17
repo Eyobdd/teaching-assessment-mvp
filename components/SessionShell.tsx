@@ -4,6 +4,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PERSONAS } from "@/content/power-rule";
 import { SCORECARD_STORAGE_KEY } from "@/lib/client/storage";
+import {
+  conceptualProgress,
+  questionProgress,
+} from "@/lib/domain/progress";
 import type { PersonaId } from "@/lib/domain/types";
 import { useLiveSession } from "@/lib/live/useLiveSession";
 import { CanvasScrollbar } from "./CanvasScrollbar";
@@ -61,6 +65,8 @@ export function SessionShell() {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const keepTranscriptPinnedRef = useRef(true);
   const activity = ACTIVITY_COPY[live.activity];
+  const worksheetProgress = questionProgress(live.sessionState);
+  const understandingProgress = conceptualProgress(live.sessionState);
   const connected =
     live.activity === "listening" ||
     live.activity === "thinking" ||
@@ -77,7 +83,7 @@ export function SessionShell() {
     live.sessionState.attempts.length,
     live.sessionState.confusions.length,
     live.sessionState.goalProfile
-      .map((goal) => goal.interaction)
+      .map((goal) => `${goal.interaction}:${goal.confidence}`)
       .join(","),
   ].join(":");
   const endLabel = assessing
@@ -165,6 +171,8 @@ export function SessionShell() {
             activityLabel={activity.label}
             activityDotClass={activity.dot}
             personaLabel={studentLabel}
+            questionProgress={worksheetProgress}
+            conceptualProgress={understandingProgress}
           />
 
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden">

@@ -46,6 +46,8 @@
   --paper-ink: #20201e;
   --paper-line: #d8d5cd;
   --signal: #c8d8b6;
+  --progress-question: #dce7d1;
+  --progress-concept: #8fa77f;
 }
 
 @theme inline {
@@ -58,6 +60,8 @@
   --color-paper-ink: var(--paper-ink);
   --color-paper-line: var(--paper-line);
   --color-signal: var(--signal);
+  --color-progress-question: var(--progress-question);
+  --color-progress-concept: var(--progress-concept);
   --font-heading: var(--font-geist-sans);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
