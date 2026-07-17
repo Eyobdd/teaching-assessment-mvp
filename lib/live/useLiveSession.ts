@@ -174,6 +174,12 @@ export function useLiveSession(persona: PersonaId) {
     }
   }, [persona, handleMessage, stop]);
 
+  const sendFrame = useCallback((base64Jpeg: string) => {
+    sessionRef.current?.sendRealtimeInput({
+      video: { data: base64Jpeg, mimeType: "image/jpeg" },
+    });
+  }, []);
+
   const toggleMute = useCallback(() => {
     setMuted((m) => {
       micRef.current?.setMuted(!m);
@@ -191,5 +197,6 @@ export function useLiveSession(persona: PersonaId) {
     start,
     stop,
     toggleMute,
+    sendFrame,
   };
 }

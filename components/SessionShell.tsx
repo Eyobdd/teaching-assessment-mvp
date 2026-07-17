@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { PERSONAS } from "@/content/power-rule";
 import type { PersonaId } from "@/lib/domain/types";
 import { useLiveSession } from "@/lib/live/useLiveSession";
+import { DrawingCanvas } from "./DrawingCanvas";
 import { Worksheet } from "./Worksheet";
 
 function asPersonaId(value: string | null): PersonaId {
@@ -52,15 +53,21 @@ export function SessionShell() {
               shared workspace
             </span>
           </div>
-          {live.status === "live" ||
-          live.status === "ended" ||
-          live.sessionState.attempts.length > 0 ? (
-            <Worksheet session={live.sessionState} />
-          ) : (
-            <div className="flex-1 flex items-center justify-center text-ink/35 text-sm">
-              Worksheet appears here once the lesson starts.
-            </div>
-          )}
+          <div className="relative flex-1 min-h-0 flex flex-col">
+            {live.status === "live" ||
+            live.status === "ended" ||
+            live.sessionState.attempts.length > 0 ? (
+              <Worksheet session={live.sessionState} />
+            ) : (
+              <div className="flex-1 flex items-center justify-center text-ink/35 text-sm">
+                Worksheet appears here once the lesson starts.
+              </div>
+            )}
+            <DrawingCanvas
+              onFrame={live.sendFrame}
+              active={live.status === "live"}
+            />
+          </div>
         </section>
 
         {/* Call rail */}
