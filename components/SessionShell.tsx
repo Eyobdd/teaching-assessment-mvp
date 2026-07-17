@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PERSONAS } from "@/content/power-rule";
 import { SCORECARD_STORAGE_KEY } from "@/lib/client/storage";
@@ -60,6 +60,7 @@ export function SessionShell() {
   const live = useLiveSession(persona);
   const [assessing, setAssessing] = useState(false);
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const keepTranscriptPinnedRef = useRef(true);
   const activity = ACTIVITY_COPY[live.activity];
   const connected =
     live.activity === "listening" ||
@@ -96,15 +97,22 @@ export function SessionShell() {
     router.push("/scorecard");
   }
 
-  useEffect(() => {
-    transcriptRef.current?.scrollTo({
-      top: transcriptRef.current.scrollHeight,
-      behavior: "smooth",
-    });
+  useLayoutEffect(() => {
+    const transcript = transcriptRef.current;
+    if (!transcript || !keepTranscriptPinnedRef.current) return;
+    transcript.scrollTop = transcript.scrollHeight;
   }, [live.transcript]);
 
+  function updateTranscriptPin() {
+    const transcript = transcriptRef.current;
+    if (!transcript) return;
+    const distanceFromBottom =
+      transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight;
+    keepTranscriptPinnedRef.current = distanceFromBottom < 80;
+  }
+
   return (
-    <main className="flex min-h-dvh flex-1 flex-col bg-[#efede7] text-ink">
+    <main className="flex min-h-dvh flex-1 flex-col bg-[#efede7] text-ink lg:h-dvh lg:overflow-hidden">
       <header className="flex items-center justify-between border-b border-black/10 bg-paper px-5 py-3 sm:px-7">
         <Link
           href="/"
@@ -188,7 +196,10 @@ export function SessionShell() {
               </div>
               <div className="min-w-0">
                 <p className="font-semibold text-chalk">{studentLabel}</p>
-                <p className="mt-0.5 text-sm text-chalk-dim">
+                <p
+                  aria-live="polite"
+                  className="mt-0.5 text-sm text-chalk-dim"
+                >
                   {activity.label}
                 </p>
               </div>
@@ -200,7 +211,9 @@ export function SessionShell() {
 
           <div
             ref={transcriptRef}
-            className="min-h-56 flex-1 overflow-y-auto px-5 py-5"
+            onScroll={updateTranscriptPin}
+            aria-live="polite"
+            className="min-h-56 max-h-80 flex-1 overflow-y-auto overscroll-contain px-5 py-5 lg:max-h-none"
           >
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-chalk-dim/60">
               Conversation

@@ -136,12 +136,10 @@ export function useLiveSession(persona: PersonaId) {
         appendTranscript("teacher", content.inputTranscription.text);
       }
       if (content?.outputTranscription?.text) {
-        setActivity("speaking");
         appendTranscript("student", content.outputTranscription.text);
       }
       for (const part of content?.modelTurn?.parts ?? []) {
         if (part.inlineData?.data) {
-          setActivity("speaking");
           playerRef.current?.enqueue(part.inlineData.data);
         }
       }
