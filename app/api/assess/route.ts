@@ -21,6 +21,7 @@ const RESPONSE_SCHEMA = {
         scaffolding: SCORE,
         precision: SCORE,
         diagnosisOfMistakes: SCORE,
+        gapCoverage: SCORE,
       },
       required: [
         "conceptualClarity",
@@ -28,6 +29,7 @@ const RESPONSE_SCHEMA = {
         "scaffolding",
         "precision",
         "diagnosisOfMistakes",
+        "gapCoverage",
       ],
     },
     summary: { type: Type.STRING },

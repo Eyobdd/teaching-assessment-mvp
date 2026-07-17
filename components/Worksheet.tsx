@@ -3,22 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { SessionState } from "@/lib/domain/types";
-import { canAdvanceProblem, studentUnderstands } from "@/lib/domain/session";
-
-const BIG_IDE_BULLETS = [
-  {
-    title: "Bring the exponent down",
-    detail: "The old exponent becomes a coefficient.",
-  },
-  {
-    title: "Reduce the exponent by one",
-    detail: "After moving it in front, subtract one from the power.",
-  },
-  {
-    title: "Know the edge cases",
-    detail: "The derivative of x is 1; the derivative of a constant is 0.",
-  },
-] as const;
+import {
+  canAdvanceProblem,
+  hasBlockingGoals,
+  studentUnderstands,
+} from "@/lib/domain/session";
 
 interface Props {
   session: SessionState;
@@ -36,6 +25,10 @@ export function LessonWorkspace({
   const worksheetOpen =
     session.phase === "worksheet" || session.phase === "wrap_up";
   const understood = studentUnderstands(session);
+  const primaryGoals = session.content.goals.filter(
+    (goal) => goal.tier === "primary",
+  );
+  const blockedByGoals = hasBlockingGoals(session);
 
   if (!worksheetOpen) {
     return (
@@ -60,19 +53,19 @@ export function LessonWorkspace({
           </p>
 
           <div className="mt-12">
-            {BIG_IDE_BULLETS.map((item, index) => (
+            {primaryGoals.map((item, index) => (
               <article
-                key={item.title}
+                key={item.id}
                 className="grid gap-2 border-t border-paper-line py-5 sm:grid-cols-[3rem_1fr_1.15fr] sm:gap-5"
               >
                 <span className="font-mono text-xs text-paper-ink/65">
                   0{index + 1}
                 </span>
                 <h3 className="text-sm font-medium text-paper-ink">
-                  {item.title}
+                  {item.label}
                 </h3>
                 <p className="text-sm leading-6 text-paper-ink/68">
-                  {item.detail}
+                  {item.description}
                 </p>
               </article>
             ))}
@@ -85,6 +78,16 @@ export function LessonWorkspace({
                 Start the lesson when you are ready. Sam will greet you and ask
                 you to begin.
               </p>
+            ) : blockedByGoals ? (
+              <div>
+                <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-destructive">
+                  <X className="size-3.5" />
+                  Sam still has an open confusion
+                </p>
+                <p className="mt-3 max-w-xl text-lg leading-7 text-paper-ink">
+                  &ldquo;{session.confusions.at(-1) ?? "Can you explain that part again?"}&rdquo;
+                </p>
+              </div>
             ) : understood ? (
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -128,6 +131,12 @@ export function LessonWorkspace({
         .filter((attempt) => attempt.correct)
         .map((attempt) => attempt.problemId),
     ).size;
+    const resolvedGoals = session.goalProfile.filter(
+      (entry) => entry.interaction === "resolved",
+    ).length;
+    const surfacedLeft = session.goalProfile.filter(
+      (entry) => entry.interaction === "surfaced",
+    ).length;
 
     return (
       <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
@@ -150,9 +159,13 @@ export function LessonWorkspace({
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7 text-paper-ink/68">
               Sam worked through {correctProblems} of{" "}
-              {session.content.problems.length} problems. Let them summarize
-              the power rule, ask one final follow-up if you want, then end the
-              session when you are satisfied.
+              {session.content.problems.length} problems. You resolved{" "}
+              {resolvedGoals} learning goals
+              {surfacedLeft > 0
+                ? `, with ${surfacedLeft} still open`
+                : ""}
+              . Let them summarize, ask one final follow-up if you want, then
+              end the session when you are satisfied.
             </p>
 
             <div className="mt-10 border-y border-paper-line py-6">
@@ -163,7 +176,8 @@ export function LessonWorkspace({
                 <p className="mt-1 text-sm leading-6 text-paper-ink/65">
                   Use <strong>End session &amp; view feedback</strong> in the
                   control bar below. It will build a scorecard from the full
-                  conversation and Sam&apos;s worksheet attempts.
+                  conversation, worksheet attempts, and how gaps were
+                  discovered or left open.
                 </p>
               </div>
             </div>
@@ -182,6 +196,7 @@ export function LessonWorkspace({
   const readyForNextProblem = canAdvanceProblem(session);
   const lastProblem =
     session.currentProblemIndex === session.content.problems.length - 1;
+  const openGoalConfusion = blockedByGoals;
 
   return (
     <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
@@ -256,16 +271,25 @@ export function LessonWorkspace({
             </div>
           )}
         </div>
-        {readyForNextProblem && (
-          <div className="flex flex-col gap-4 border-t border-paper-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        {openGoalConfusion ? (
+          <div className="border-t border-paper-line pt-6">
             <p className="max-w-lg text-sm leading-6 text-paper-ink/68">
-              Sam has a correct answer. Keep probing, or confirm when you are
-              satisfied with their reasoning.
+              Sam raised an open confusion. Address it before moving to the
+              next question.
             </p>
-            <Button onClick={onAdvanceProblem} size="lg">
-              {lastProblem ? "Finish practice" : "Next question"}
-            </Button>
           </div>
+        ) : (
+          readyForNextProblem && (
+            <div className="flex flex-col gap-4 border-t border-paper-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-lg text-sm leading-6 text-paper-ink/68">
+                Sam has a correct answer. Keep probing, or confirm when you are
+                satisfied with their reasoning.
+              </p>
+              <Button onClick={onAdvanceProblem} size="lg">
+                {lastProblem ? "Finish practice" : "Next question"}
+              </Button>
+            </div>
+          )
         )}
       </article>
     </div>

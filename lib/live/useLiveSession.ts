@@ -114,6 +114,9 @@ export function useLiveSession(persona: PersonaId) {
 
       const lastEvent = after.events.at(-1);
       const currentProblem = after.content.problems[after.currentProblemIndex];
+      const blocking = after.goalProfile
+        .filter((entry) => entry.interaction === "surfaced")
+        .map((entry) => entry.goalId);
       return {
         id: fc.id,
         name: fc.name,
@@ -124,6 +127,10 @@ export function useLiveSession(persona: PersonaId) {
           currentProblem: currentProblem
             ? `${currentProblem.id}: ${currentProblem.prompt}`
             : "worksheet complete",
+          blockingGoals: blocking,
+          goalProfile: after.goalProfile.map(
+            (entry) => `${entry.goalId}:${entry.mastery}:${entry.interaction}`,
+          ),
         },
       };
     });
@@ -198,7 +205,11 @@ export function useLiveSession(persona: PersonaId) {
         model: body.model,
         config: {
           responseModalities: [Modality.AUDIO],
-          systemInstruction: buildStudentSystemPrompt(persona, POWER_RULE),
+          systemInstruction: buildStudentSystemPrompt(
+            persona,
+            POWER_RULE,
+            stateRef.current.goalProfile,
+          ),
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           tools: [{ functionDeclarations: STUDENT_TOOLS }],

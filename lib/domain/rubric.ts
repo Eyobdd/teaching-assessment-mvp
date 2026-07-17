@@ -7,6 +7,7 @@ export const RUBRIC_DIMENSIONS = [
   { id: "scaffolding", label: "Scaffolding" },
   { id: "precision", label: "Precision & math language" },
   { id: "diagnosisOfMistakes", label: "Diagnosis of mistakes" },
+  { id: "gapCoverage", label: "Gap discovery & follow-through" },
 ] as const;
 
 export type RubricDimensionId = (typeof RUBRIC_DIMENSIONS)[number]["id"];
@@ -23,7 +24,14 @@ export interface AssessmentRequest {
   transcript: TranscriptEntry[];
   session: Pick<
     SessionState,
-    "persona" | "phase" | "attempts" | "confusions" | "hintTopics" | "events"
+    | "persona"
+    | "phase"
+    | "attempts"
+    | "confusions"
+    | "hintTopics"
+    | "goalProfile"
+    | "events"
+    | "content"
   >;
 }
 
@@ -34,6 +42,12 @@ export function buildAssessmentPrompt(req: AssessmentRequest): string {
   const attempts = req.session.attempts
     .map((a) => `${a.problemId}: "${a.answer}" (${a.correct ? "correct" : "wrong"})`)
     .join("\n");
+  const goals = req.session.content.goals
+    .map((goal) => {
+      const entry = req.session.goalProfile.find((item) => item.goalId === goal.id);
+      return `${goal.id} [${goal.tier}] ${goal.label} | mastery seed: ${entry?.mastery ?? "?"} | final state: ${entry?.interaction ?? "?"}`;
+    })
+    .join("\n");
 
   return `You are an expert teaching coach. A teacher just ran a tutoring session teaching the power rule (Calculus I) to a simulated student (persona: ${req.session.persona}). Assess the TEACHER, not the student.
 
@@ -42,6 +56,9 @@ ${dialogue || "(no transcript captured)"}
 
 ## Worksheet attempts by the student
 ${attempts || "(none)"}
+
+## Learning goals and final interaction states
+${goals || "(none)"}
 
 ## Session event log (tool actions, in order)
 ${req.session.events.map((e) => `${e.kind}: ${e.detail}`).join("\n") || "(none)"}
@@ -61,6 +78,13 @@ Score the teacher 1-5 on each rubric dimension:
 - scaffolding: did they break problems into steps and build on prior understanding?
 - precision: correct, precise mathematical language?
 - diagnosisOfMistakes: when the student erred, did they identify WHY and correct the underlying misconception?
+- gapCoverage: how well did they discover and follow through on learning gaps?
+
+Critical scoring rules for gapCoverage and related commentary:
+- Do NOT penalize goals that stayed unobserved. If a secondary gap never came up, say so neutrally and do not treat it as a teaching failure.
+- DO penalize goals that were surfaced (student confusion became visible) and left unresolved.
+- DO reward teachers who notice fragile understanding, ask confirmatory questions, and resolve goals.
+- Extra credit evidence: resolving a goal that was still unobserved because the teacher proactively checked a prerequisite.
 
 Be strict: 3 is competent, 5 is exceptional. If the session ended early or the teacher barely spoke, score what you saw and say so in the summary. Give concrete, quotable evidence in strengths/gaps where possible.`;
 }
