@@ -85,7 +85,7 @@ export function SessionSidebar({
   return (
     <>
       <aside
-        className={`hidden h-dvh shrink-0 flex-col overflow-hidden bg-sidebar-glass shadow-[inset_-1px_0_0_rgba(255,255,255,0.09),12px_0_40px_rgba(0,0,0,0.14)] backdrop-blur-2xl backdrop-saturate-150 transition-[width] duration-200 lg:flex ${
+        className={`liquid-glass-sidebar hidden h-dvh shrink-0 flex-col overflow-hidden shadow-[inset_-1px_0_0_rgba(255,255,255,0.14),12px_0_40px_rgba(0,0,0,0.18)] transition-[width] duration-200 lg:flex ${
           open ? "w-60" : "w-14"
         }`}
       >
@@ -151,7 +151,7 @@ export function SessionSidebar({
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="w-[280px] border-0 bg-sidebar-glass text-foreground shadow-[inset_-1px_0_0_rgba(255,255,255,0.09),12px_0_40px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150 sm:max-w-[280px]"
+            className="liquid-glass-sidebar w-[280px] border-0 text-foreground shadow-[inset_-1px_0_0_rgba(255,255,255,0.14),12px_0_40px_rgba(0,0,0,0.2)] sm:max-w-[280px]"
           >
             <SheetHeader>
               <SheetTitle className="text-foreground">

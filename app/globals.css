@@ -40,7 +40,6 @@
   --canvas: #1d1d1c;
   --rail: #252523;
   --sidebar-surface: #262624;
-  --sidebar-glass: rgba(48, 48, 46, 0.68);
   --sam-surface: #292927;
   --control-surface: #151514;
   --paper: #f3f1eb;
@@ -53,7 +52,6 @@
   --color-canvas: var(--canvas);
   --color-rail: var(--rail);
   --color-sidebar-surface: var(--sidebar-surface);
-  --color-sidebar-glass: var(--sidebar-glass);
   --color-sam-surface: var(--sam-surface);
   --color-control-surface: var(--control-surface);
   --color-paper: var(--paper);
@@ -112,16 +110,39 @@ body {
 .session-shell-background {
   background:
     radial-gradient(
-      circle at 0 18%,
-      rgba(200, 216, 182, 0.09),
-      transparent 28rem
-    ),
-    radial-gradient(
-      circle at 12% 92%,
-      rgba(255, 255, 255, 0.045),
+      circle at -4% 16%,
+      rgba(200, 216, 182, 0.28),
       transparent 24rem
     ),
+    radial-gradient(
+      circle at 7% 88%,
+      rgba(150, 126, 174, 0.16),
+      transparent 22rem
+    ),
     var(--canvas);
+}
+
+.liquid-glass-sidebar {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.035) 42%,
+      rgba(200, 216, 182, 0.075)
+    ),
+    rgba(32, 32, 31, 0.52);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+}
+
+@media (min-width: 64rem) {
+  .canvas-scroll-viewport {
+    scrollbar-width: none;
+  }
+
+  .canvas-scroll-viewport::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer base {
