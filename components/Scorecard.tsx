@@ -57,7 +57,14 @@ export function Scorecard() {
     () => sessionStorage.getItem(SCORECARD_STORAGE_KEY),
     () => null,
   );
-  const stored: Stored | null = raw ? JSON.parse(raw) : null;
+  let stored: Stored | null = null;
+  if (raw) {
+    try {
+      stored = JSON.parse(raw) as Stored;
+    } catch {
+      stored = { error: "Saved scorecard was not valid JSON" };
+    }
+  }
   const assessment = stored?.assessment;
 
   return (

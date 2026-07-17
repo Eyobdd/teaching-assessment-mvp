@@ -12,9 +12,9 @@ interface Props {
   connected: boolean;
   muted: boolean;
   assessing: boolean;
-  wrapUp: boolean;
   sessionStarted: boolean;
   sessionFinished: boolean;
+  canGetFeedback: boolean;
   endLabel: string;
   onStart: () => void;
   onToggleMute: () => void;
@@ -26,9 +26,9 @@ export function VoiceControlBar({
   connected,
   muted,
   assessing,
-  wrapUp,
   sessionStarted,
   sessionFinished,
+  canGetFeedback,
   endLabel,
   onStart,
   onToggleMute,
@@ -77,7 +77,7 @@ export function VoiceControlBar({
           <span className={`size-1.5 shrink-0 rounded-full ${connection.dot}`} />
           <span className="truncate text-xs text-foreground/65">
             {connection.label}
-            {sessionFinished ? " · score ready" : ""}
+            {canGetFeedback ? " · feedback ready" : ""}
           </span>
         </div>
       </div>
@@ -103,19 +103,13 @@ export function VoiceControlBar({
         )}
 
         <Button
-          variant={
-            wrapUp || sessionFinished
-              ? "default"
-              : sessionStarted
-                ? "destructive"
-                : "secondary"
-          }
+          variant={canGetFeedback ? "default" : "secondary"}
           size="lg"
           onClick={onEnd}
           disabled={assessing}
           className="h-11 rounded-xl px-3 text-sm"
         >
-          {sessionStarted ? (
+          {canGetFeedback ? (
             <PhoneOff className="size-4" />
           ) : (
             <LogOut className="size-4" />

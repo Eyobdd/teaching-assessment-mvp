@@ -86,22 +86,23 @@ export function SessionShell() {
       .map((goal) => `${goal.interaction}:${goal.confidence}`)
       .join(","),
   ].join(":");
+  const practiceComplete = live.sessionState.phase === "wrap_up";
+  const canGetFeedback = practiceComplete;
   const endLabel = assessing
     ? "Scoring…"
-    : live.sessionState.phase === "wrap_up"
+    : canGetFeedback
       ? "View feedback"
-      : sessionFinished
-        ? "Get score"
-        : sessionStarted
-          ? "End call"
-          : "Leave";
+      : "Leave";
 
   async function endSession() {
-    live.stop();
-    if (!sessionStarted) {
+    // Mid-lesson exits leave without scoring; feedback requires wrap-up.
+    if (!canGetFeedback) {
+      live.stop();
       router.push("/");
       return;
     }
+
+    live.stop();
     setAssessing(true);
     try {
       const res = await fetch("/api/assess", {
@@ -112,10 +113,14 @@ export function SessionShell() {
           session: live.sessionState,
         }),
       });
-      const body = await res.json();
+      const body = (await res.json().catch(() => ({
+        error: "Assessment response was not valid JSON",
+      }))) as { error?: string };
       sessionStorage.setItem(
         SCORECARD_STORAGE_KEY,
-        JSON.stringify(res.ok ? { assessment: body } : { error: body.error }),
+        JSON.stringify(
+          res.ok ? { assessment: body } : { error: body.error ?? "Assessment failed" },
+        ),
       );
     } catch (e) {
       sessionStorage.setItem(
@@ -190,9 +195,9 @@ export function SessionShell() {
                 connected={connected}
                 muted={live.muted}
                 assessing={assessing}
-                wrapUp={live.sessionState.phase === "wrap_up"}
                 sessionStarted={sessionStarted}
                 sessionFinished={sessionFinished}
+                canGetFeedback={canGetFeedback}
                 endLabel={endLabel}
                 onStart={live.start}
                 onToggleMute={live.toggleMute}

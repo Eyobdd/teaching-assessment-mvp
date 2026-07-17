@@ -44,6 +44,34 @@ const RESPONSE_SCHEMA = {
   required: ["scores", "summary", "strengths", "gaps", "reteach"],
 };
 
+function parseModelJson(text: string | undefined): unknown {
+  if (!text) return null;
+  const trimmed = text.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    // Models occasionally wrap JSON in fences even with responseMimeType set.
+    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenced?.[1]) {
+      try {
+        return JSON.parse(fenced[1].trim());
+      } catch {
+        return null;
+      }
+    }
+    const first = trimmed.indexOf("{");
+    const last = trimmed.lastIndexOf("}");
+    if (first >= 0 && last > first) {
+      try {
+        return JSON.parse(trimmed.slice(first, last + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -53,27 +81,49 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = (await request.json()) as AssessmentRequest;
+  let body: AssessmentRequest;
+  try {
+    body = (await request.json()) as AssessmentRequest;
+  } catch {
+    return NextResponse.json(
+      { error: "Request body was not valid JSON" },
+      { status: 400 },
+    );
+  }
+
   if (!Array.isArray(body.transcript) || !body.session) {
     return NextResponse.json({ error: "Malformed request" }, { status: 400 });
   }
 
-  const ai = new GoogleGenAI({ apiKey });
-  const result = await ai.models.generateContent({
-    model: TEXT_MODEL,
-    contents: buildAssessmentPrompt(body),
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: RESPONSE_SCHEMA,
-    },
-  });
-
-  const assessment = parseAssessment(JSON.parse(result.text ?? "null"));
-  if (!assessment) {
+  if (body.session.phase !== "wrap_up") {
     return NextResponse.json(
-      { error: "Model returned an unusable assessment" },
-      { status: 502 },
+      { error: "Finish every practice problem before requesting feedback." },
+      { status: 400 },
     );
   }
-  return NextResponse.json(assessment);
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const result = await ai.models.generateContent({
+      model: TEXT_MODEL,
+      contents: buildAssessmentPrompt(body),
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: RESPONSE_SCHEMA,
+      },
+    });
+
+    const assessment = parseAssessment(parseModelJson(result.text));
+    if (!assessment) {
+      return NextResponse.json(
+        { error: "Model returned an unusable assessment" },
+        { status: 502 },
+      );
+    }
+    return NextResponse.json(assessment);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Assessment request failed";
+    return NextResponse.json({ error: message }, { status: 502 });
+  }
 }

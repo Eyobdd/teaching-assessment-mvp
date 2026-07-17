@@ -107,20 +107,27 @@ Critical scoring rules for gapCoverage and related commentary:
 Be strict: 3 is competent, 5 is exceptional. If the session ended early or the teacher barely spoke, score what you saw and say so in the summary. Give concrete, quotable evidence in strengths/gaps where possible.`;
 }
 
+function asScore(value: unknown): number | null {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return null;
+  return Math.min(5, Math.max(1, Math.round(n)));
+}
+
 export function parseAssessment(raw: unknown): TeachingAssessment | null {
   if (typeof raw !== "object" || raw === null) return null;
   const o = raw as Record<string, unknown>;
   const scores = o.scores as Record<string, unknown> | undefined;
   if (!scores) return null;
+  const parsedScores = {} as TeachingAssessment["scores"];
   for (const dim of RUBRIC_DIMENSIONS) {
-    if (typeof scores[dim.id] !== "number") return null;
+    const score = asScore(scores[dim.id]);
+    if (score === null) return null;
+    parsedScores[dim.id] = score;
   }
   const strArray = (v: unknown): string[] =>
     Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : [];
   return {
-    scores: Object.fromEntries(
-      RUBRIC_DIMENSIONS.map((d) => [d.id, scores[d.id] as number]),
-    ) as TeachingAssessment["scores"],
+    scores: parsedScores,
     summary: typeof o.summary === "string" ? o.summary : "",
     strengths: strArray(o.strengths),
     gaps: strArray(o.gaps),
