@@ -143,7 +143,7 @@ export function SessionShell() {
         studentLabel={studentLabel}
       />
 
-      <div className="relative flex min-w-0 flex-1 flex-col gap-6 p-6 pt-16 lg:min-h-0 lg:flex-row lg:px-12 lg:py-[72px]">
+      <div className="liquid-glass-workspace relative flex min-w-0 flex-1 flex-col gap-6 p-6 pt-16 backdrop-blur-3xl backdrop-saturate-150 lg:min-h-0 lg:flex-row lg:px-12 lg:py-[72px]">
         <CanvasScrollbar
           viewportRef={lessonScrollRef}
           contentKey={canvasContentKey}

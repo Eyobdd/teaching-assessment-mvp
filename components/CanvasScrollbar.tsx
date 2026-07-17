@@ -124,7 +124,9 @@ export function CanvasScrollbar({ viewportRef, contentKey }: Props) {
   return (
     <div
       ref={trackRef}
-      className="absolute bottom-[72px] left-5 top-[72px] z-20 hidden w-2 rounded-full bg-white/[0.07] lg:block"
+      className={`absolute bottom-[72px] left-5 top-[72px] z-20 hidden w-2 rounded-full bg-white/[0.07] transition-opacity duration-200 lg:block ${
+        scrollable ? "opacity-100" : "pointer-events-none opacity-0"
+      }`}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) {
           scrollToTrackPosition(event.clientY);
@@ -154,9 +156,7 @@ export function CanvasScrollbar({ viewportRef, contentKey }: Props) {
           dragRef.current = null;
         }}
         onKeyDown={handleKeyDown}
-        className={`absolute left-0 w-2 rounded-full bg-white/50 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_4px_14px_rgba(0,0,0,0.24)] transition-[opacity,background-color] hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 ${
-          scrollable ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
+        className="absolute left-0 w-2 rounded-full bg-white/50 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_4px_14px_rgba(0,0,0,0.24)] transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
         style={{
           height: `${thumbHeight}px`,
           transform: `translateY(${thumbTop}px)`,
