@@ -8,9 +8,11 @@ import {
 } from "@google/genai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { POWER_RULE } from "@/content/power-rule";
-import type { PersonaId } from "@/lib/domain/types";
+import { applyToolCall, createSession } from "@/lib/domain/session";
+import type { PersonaId, SessionState } from "@/lib/domain/types";
 import { startMicCapture, PcmPlayer, type MicCapture } from "./audio";
 import { buildStudentSystemPrompt } from "./prompt";
+import { parseToolCall, STUDENT_TOOLS } from "./tools";
 
 export type LiveStatus = "idle" | "connecting" | "live" | "ended" | "error";
 
@@ -29,6 +31,11 @@ export function useLiveSession(persona: PersonaId) {
   const sessionRef = useRef<Session | null>(null);
   const micRef = useRef<MicCapture | null>(null);
   const playerRef = useRef<PcmPlayer | null>(null);
+
+  const [sessionState, setSessionState] = useState<SessionState>(() =>
+    createSession(persona),
+  );
+  const stateRef = useRef<SessionState>(sessionState);
 
   const appendTranscript = useCallback(
     (role: TranscriptEntry["role"], text: string) => {
@@ -57,8 +64,46 @@ export function useLiveSession(persona: PersonaId) {
 
   useEffect(() => stop, [stop]);
 
+  const handleToolCalls = useCallback((message: LiveServerMessage) => {
+    const calls = message.toolCall?.functionCalls ?? [];
+    if (calls.length === 0) return;
+
+    const responses = calls.map((fc) => {
+      const call = parseToolCall(fc.name, fc.args);
+      if (!call) {
+        return {
+          id: fc.id,
+          name: fc.name,
+          response: { status: "rejected", detail: "unknown tool or bad arguments" },
+        };
+      }
+      const before = stateRef.current;
+      const after = applyToolCall(before, call);
+      stateRef.current = after;
+      setSessionState(after);
+
+      const lastEvent = after.events.at(-1);
+      const currentProblem = after.content.problems[after.currentProblemIndex];
+      return {
+        id: fc.id,
+        name: fc.name,
+        response: {
+          status: lastEvent?.kind === "rejected" ? "rejected" : "ok",
+          detail: lastEvent?.detail ?? "",
+          phase: after.phase,
+          currentProblem: currentProblem
+            ? `${currentProblem.id}: ${currentProblem.prompt}`
+            : "worksheet complete",
+        },
+      };
+    });
+
+    sessionRef.current?.sendToolResponse({ functionResponses: responses });
+  }, []);
+
   const handleMessage = useCallback(
     (message: LiveServerMessage) => {
+      handleToolCalls(message);
       const content = message.serverContent;
       if (content?.interrupted) {
         playerRef.current?.flush();
@@ -76,12 +121,15 @@ export function useLiveSession(persona: PersonaId) {
         }
       }
     },
-    [appendTranscript],
+    [appendTranscript, handleToolCalls],
   );
 
   const start = useCallback(async () => {
     setStatus("connecting");
     setError(null);
+    stateRef.current = createSession(persona);
+    setSessionState(stateRef.current);
+    setTranscript([]);
     try {
       const res = await fetch("/api/live-token", { method: "POST" });
       const body = await res.json();
@@ -100,6 +148,7 @@ export function useLiveSession(persona: PersonaId) {
           systemInstruction: buildStudentSystemPrompt(persona, POWER_RULE),
           inputAudioTranscription: {},
           outputAudioTranscription: {},
+          tools: [{ functionDeclarations: STUDENT_TOOLS }],
         },
         callbacks: {
           onmessage: handleMessage,
@@ -132,5 +181,15 @@ export function useLiveSession(persona: PersonaId) {
     });
   }, []);
 
-  return { status, error, transcript, studentSpeaking, muted, start, stop, toggleMute };
+  return {
+    status,
+    error,
+    transcript,
+    studentSpeaking,
+    muted,
+    sessionState,
+    start,
+    stop,
+    toggleMute,
+  };
 }
