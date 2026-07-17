@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  /* Chalkboard chrome */
+  --board: #16211c;
+  --board-deep: #0e1613;
+  --board-line: #2a3a32;
+  --chalk: #f2f0e4;
+  --chalk-dim: #a8b3a9;
+  /* Worksheet paper */
+  --paper: #faf7ee;
+  --paper-line: #e3ddc9;
+  --ink: #22271f;
+  /* Accent */
+  --gold: #e8c34a;
+  --gold-deep: #c69f1f;
+  --ok: #7fb069;
+  --alert: #d0654a;
+}
+
+@theme inline {
+  --color-board: var(--board);
+  --color-board-deep: var(--board-deep);
+  --color-board-line: var(--board-line);
+  --color-chalk: var(--chalk);
+  --color-chalk-dim: var(--chalk-dim);
+  --color-paper: var(--paper);
+  --color-paper-line: var(--paper-line);
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-ok: var(--ok);
+  --color-alert: var(--alert);
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+}
+
+body {
+  background:
+    radial-gradient(1200px 700px at 70% -10%, #1d2c25 0%, transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, #101b16 0%, transparent 55%),
+    var(--board);
+  color: var(--chalk);
+  font-family: var(--font-ui), sans-serif;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes speaking-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(232, 195, 74, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(232, 195, 74, 0);
+  }
+}
+
+.speaking {
+  animation: speaking-pulse 1.6s ease-out infinite;
+}
