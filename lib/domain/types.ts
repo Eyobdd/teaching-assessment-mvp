@@ -33,10 +33,24 @@ export interface Problem {
   misconceptions: string[];
 }
 
+export interface LessonSectionCopy {
+  headline?: string;
+  prompt: string;
+}
+
 export interface WorksheetContent {
   id: string;
   title: string;
   subject: string;
+  lobby: {
+    summary: string;
+    durationMinutes: number;
+  };
+  sections: {
+    explain: LessonSectionCopy & { headline: string };
+    practice: LessonSectionCopy;
+    reflect: LessonSectionCopy & { headline: string };
+  };
   goals: LearningGoal[];
   problems: Problem[];
 }
@@ -44,6 +58,8 @@ export interface WorksheetContent {
 export interface Persona {
   id: PersonaId;
   displayName: string;
+  name: string;
+  blurb: string;
   /** How many wrong attempts the student makes before it can get a problem right */
   minMistakesPerProblem: number;
   /** Prompt fragment describing how this student behaves */

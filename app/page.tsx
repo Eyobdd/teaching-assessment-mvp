@@ -1,24 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-
-const PERSONAS = [
-  {
-    id: "quick",
-    name: "Quick study",
-    blurb: "Picks things up fast, but tests your precision with sharp questions.",
-  },
-  {
-    id: "average",
-    name: "Steady learner",
-    blurb: "Gets there with a few stumbles. Watch for classic mistakes.",
-  },
-  {
-    id: "struggling",
-    name: "Needs coaching",
-    blurb: "Confused early and often. Your scaffolding does the heavy lifting.",
-  },
-] as const;
+import { DEFAULT_LESSON, PERSONA_OPTIONS } from "@/content";
 
 export default function Lobby() {
   return (
@@ -37,8 +20,7 @@ export default function Lobby() {
               teaching it.
             </h1>
             <p className="mt-7 max-w-md text-base leading-7 text-foreground/68">
-              Explain the power rule to Sam, coach them through four problems,
-              and get focused feedback on how clearly you taught.
+              {DEFAULT_LESSON.lobby.summary}
             </p>
           </section>
 
@@ -49,13 +31,16 @@ export default function Lobby() {
                   Today&rsquo;s lesson
                 </p>
                 <h2 className="mt-3 text-2xl font-medium tracking-[-0.025em]">
-                  The Power Rule
+                  {DEFAULT_LESSON.title}
                 </h2>
               </div>
-              <p className="font-mono text-xs text-paper-ink/65">~10 min</p>
+              <p className="font-mono text-xs text-paper-ink/65">
+                ~{DEFAULT_LESSON.lobby.durationMinutes} min
+              </p>
             </div>
             <p className="mt-2 text-sm text-paper-ink/68">
-              Calculus I · 4 problems · Voice session
+              {DEFAULT_LESSON.subject} · {DEFAULT_LESSON.problems.length} problems
+              · Voice session
             </p>
 
             <Separator className="my-7" />
@@ -64,23 +49,23 @@ export default function Lobby() {
               Choose Sam&rsquo;s learning pace
             </p>
             <div className="mt-3">
-              {PERSONAS.map((persona) => (
-              <Link
-                key={persona.id}
-                href={`/session?persona=${persona.id}`}
-                className="group flex items-center justify-between gap-5 border-b border-paper-line py-4 outline-none transition-colors duration-150 first:border-t hover:text-paper-ink/60 focus-visible:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paper-ink/70"
-              >
-                <span>
-                  <span className="block text-sm font-medium">
-                    {persona.name}
+              {PERSONA_OPTIONS.map((persona) => (
+                <Link
+                  key={persona.id}
+                  href={`/session?persona=${persona.id}`}
+                  className="group flex items-center justify-between gap-5 border-b border-paper-line py-4 outline-none transition-colors duration-150 first:border-t hover:text-paper-ink/60 focus-visible:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paper-ink/70"
+                >
+                  <span>
+                    <span className="block text-sm font-medium">
+                      {persona.name}
+                    </span>
+                    <span className="mt-1 block text-xs leading-5 text-paper-ink/68">
+                      {persona.blurb}
+                    </span>
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-paper-ink/68">
-                    {persona.blurb}
-                  </span>
-                </span>
-                <ArrowUpRight className="size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            ))}
+                  <ArrowUpRight className="size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              ))}
             </div>
           </section>
         </div>

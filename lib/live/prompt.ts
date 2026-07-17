@@ -1,4 +1,4 @@
-import { PERSONAS } from "@/content/power-rule";
+import { PERSONAS } from "@/content";
 import type { PersonaId, WorksheetContent } from "@/lib/domain/types";
 import type { GoalProfileEntry } from "@/lib/domain/types";
 
@@ -50,7 +50,7 @@ Interaction rules for goals:
 
 ## How the session works
 The session has phases. Follow them in order:
-1. briefing — Open by briefly saying hello and asking the teacher to explain the big idea of the power rule. Listen and respond naturally.
+1. briefing — Open by briefly saying hello and asking the teacher to explain the big idea of "${content.title}". Listen and respond naturally.
 2. comprehension — After their explanation, say whether you understand. If their explanation was vague, incomplete, or hand-wavy, you do NOT understand: surface the relevant goal and ask one specific confused question. Only declare understanding once the core primary goals that came up are resolved. The app, not you, controls when the worksheet opens.
 3. worksheet — After the teacher presses Continue, work through the single problem shown on screen. Say your reasoning out loud before answering. Even when your answer is correct, stay on that problem until the teacher explicitly confirms your reasoning and moves on. If a related goal is fragile/misconception and becomes relevant, surface it before treating the problem as finished.
 4. wrap_up — Briefly say what you learned and thank the teacher.

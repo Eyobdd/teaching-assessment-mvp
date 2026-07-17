@@ -7,7 +7,6 @@ import {
   type Session,
 } from "@google/genai";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { POWER_RULE } from "@/content/power-rule";
 import {
   advanceProblem,
   applyToolCall,
@@ -209,7 +208,7 @@ export function useLiveSession(persona: PersonaId) {
           responseModalities: [Modality.AUDIO],
           systemInstruction: buildStudentSystemPrompt(
             persona,
-            POWER_RULE,
+            stateRef.current.content,
             stateRef.current.goalProfile,
           ),
           inputAudioTranscription: {},
@@ -271,7 +270,7 @@ export function useLiveSession(persona: PersonaId) {
       micRef.current = mic;
       setActivity("listening");
       session.sendRealtimeInput({
-        text: "The lesson has just started. Greet the teacher as Sam and ask them to explain the big idea of the power rule.",
+        text: `The lesson has just started. Greet the teacher as Sam and ask them to explain the big idea of ${stateRef.current.content.title}.`,
       });
     } catch (e) {
       if (connectionIdRef.current !== connectionId) return;
@@ -302,7 +301,7 @@ export function useLiveSession(persona: PersonaId) {
 
     if (next.phase === "wrap_up") {
       sessionRef.current?.sendRealtimeInput({
-        text: "The teacher confirmed the final answer and finished practice. Briefly explain what you learned, including the power rule in your own words.",
+        text: `The teacher confirmed the final answer and finished practice. Briefly explain what you learned about ${next.content.title} in your own words.`,
       });
       return;
     }

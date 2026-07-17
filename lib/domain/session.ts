@@ -1,4 +1,4 @@
-import { POWER_RULE } from "@/content/power-rule";
+import { DEFAULT_LESSON } from "@/content";
 import { findGoal, findGoalEntry, seedGoalProfile } from "./goals";
 import type {
   GoalConfidenceEventData,
@@ -7,6 +7,7 @@ import type {
   SessionEvent,
   SessionState,
   StudentToolCall,
+  WorksheetContent,
 } from "./types";
 
 const PHASE_ORDER: Phase[] = [
@@ -24,17 +25,18 @@ export const GOAL_CONFIDENCE_DELTA = {
 export function createSession(
   persona: PersonaId,
   goalSeed = Date.now(),
+  content: WorksheetContent = DEFAULT_LESSON,
 ): SessionState {
   return {
     persona,
     phase: "briefing",
-    content: POWER_RULE,
+    content,
     currentProblemIndex: 0,
     attempts: [],
     confusions: [],
     hintTopics: [],
     goalSeed,
-    goalProfile: seedGoalProfile(POWER_RULE.goals, persona, goalSeed),
+    goalProfile: seedGoalProfile(content.goals, persona, goalSeed),
     events: [],
   };
 }

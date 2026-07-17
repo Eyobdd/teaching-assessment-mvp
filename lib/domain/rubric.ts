@@ -62,7 +62,7 @@ export function buildAssessmentPrompt(req: AssessmentRequest): string {
     })
     .join("\n");
 
-  return `You are an expert teaching coach. A teacher just ran a tutoring session teaching the power rule (Calculus I) to a simulated student (persona: ${req.session.persona}). Assess the TEACHER, not the student.
+  return `You are an expert teaching coach. A teacher just ran a tutoring session teaching "${req.session.content.title}" (${req.session.content.subject}) to a simulated student (persona: ${req.session.persona}). Assess the TEACHER, not the student.
 
 ## Session transcript
 ${dialogue || "(no transcript captured)"}

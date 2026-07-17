@@ -3,11 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run lessons:generate",
     "dev": "next dev",
+    "prebuild": "npm run lessons:generate",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "pretest": "npm run lessons:check",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lessons:generate": "tsx scripts/compile-lessons.ts",
+    "lessons:check": "tsx scripts/compile-lessons.ts --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -30,7 +36,10 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
+    "tsx": "^4.23.1",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
   }
 }

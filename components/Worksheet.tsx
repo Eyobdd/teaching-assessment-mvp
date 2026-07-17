@@ -41,12 +41,10 @@ export function LessonWorkspace({
       >
         <article className="mx-auto max-w-3xl">
           <h2 className="mt-2 text-3xl font-medium tracking-[-0.035em] text-paper-ink sm:text-4xl">
-            What does the power rule do?
+            {session.content.sections.explain.headline}
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-paper-ink/68">
-            Teach Sam the idea before touching a problem. Use the notes below
-            as anchors, not a script. Sam will interrupt if something does not
-            make sense.
+            {session.content.sections.explain.prompt}
           </p>
 
           <div className="mt-12">
@@ -147,7 +145,7 @@ export function LessonWorkspace({
               <Check className="size-5" />
             </div>
             <h2 className="mt-7 text-4xl font-medium tracking-[-0.04em] text-paper-ink sm:text-5xl">
-              Practice complete.
+              {session.content.sections.reflect.headline}
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7 text-paper-ink/68">
               Sam worked through {correctProblems} of{" "}
@@ -156,8 +154,7 @@ export function LessonWorkspace({
               {surfacedLeft > 0
                 ? `, with ${surfacedLeft} still open`
                 : ""}
-              . Let them summarize, ask one final follow-up if you want, then
-              end the session when you are satisfied.
+              . {session.content.sections.reflect.prompt}
             </p>
 
             <div className="mt-10 border-y border-paper-line py-6">
@@ -216,8 +213,7 @@ export function LessonWorkspace({
             {visibleProblem.prompt}
           </p>
           <p className="mt-5 text-sm text-paper-ink/68">
-            Ask Sam how they would begin. Probe the reasoning, not just the
-            answer.
+            {session.content.sections.practice.prompt}
           </p>
         </div>
 

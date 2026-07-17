@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { PERSONAS } from "@/content/power-rule";
+import { PERSONAS } from "@/content";
 import { SCORECARD_STORAGE_KEY } from "@/lib/client/storage";
 import {
   conceptualProgress,
