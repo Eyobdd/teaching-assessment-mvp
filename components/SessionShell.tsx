@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PERSONAS } from "@/content/power-rule";
+import { SCORECARD_STORAGE_KEY } from "./Scorecard";
 import type { PersonaId } from "@/lib/domain/types";
 import { useLiveSession } from "@/lib/live/useLiveSession";
 import { DrawingCanvas } from "./DrawingCanvas";
@@ -18,8 +19,40 @@ export function SessionShell() {
   const persona = asPersonaId(params.get("persona"));
   const studentLabel = PERSONAS[persona].displayName;
 
+  const router = useRouter();
   const live = useLiveSession(persona);
+  const [assessing, setAssessing] = useState(false);
   const transcriptRef = useRef<HTMLDivElement>(null);
+
+  async function endSession() {
+    live.stop();
+    if (live.transcript.length === 0) {
+      router.push("/");
+      return;
+    }
+    setAssessing(true);
+    try {
+      const res = await fetch("/api/assess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transcript: live.transcript,
+          session: live.sessionState,
+        }),
+      });
+      const body = await res.json();
+      sessionStorage.setItem(
+        SCORECARD_STORAGE_KEY,
+        JSON.stringify(res.ok ? { assessment: body } : { error: body.error }),
+      );
+    } catch (e) {
+      sessionStorage.setItem(
+        SCORECARD_STORAGE_KEY,
+        JSON.stringify({ error: e instanceof Error ? e.message : String(e) }),
+      );
+    }
+    router.push("/scorecard");
+  }
 
   useEffect(() => {
     transcriptRef.current?.scrollTo({
@@ -157,13 +190,14 @@ export function SessionShell() {
             {live.muted ? "Unmute" : "Mute"}
           </button>
         )}
-        <Link
-          href="/"
-          onClick={live.stop}
-          className="px-5 py-2.5 rounded-full bg-alert/90 text-chalk font-medium hover:bg-alert transition-colors"
+        <button
+          type="button"
+          onClick={endSession}
+          disabled={assessing}
+          className="px-5 py-2.5 rounded-full bg-alert/90 text-chalk font-medium hover:bg-alert transition-colors disabled:opacity-60"
         >
-          End session
-        </Link>
+          {assessing ? "Scoring your teaching…" : "End session"}
+        </button>
       </footer>
     </main>
   );
