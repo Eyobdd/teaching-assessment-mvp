@@ -43,6 +43,9 @@ ${dialogue || "(no transcript captured)"}
 ## Worksheet attempts by the student
 ${attempts || "(none)"}
 
+## Session event log (tool actions, in order)
+${req.session.events.map((e) => `${e.kind}: ${e.detail}`).join("\n") || "(none)"}
+
 ## Confusions the student raised
 ${req.session.confusions.join("; ") || "(none)"}
 

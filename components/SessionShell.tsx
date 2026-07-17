@@ -75,9 +75,9 @@ export function SessionShell() {
         </p>
       </header>
 
-      <div className="flex-1 flex min-h-0">
+      <div className="flex-1 flex max-md:flex-col min-h-0">
         {/* Shared workspace */}
-        <section className="flex-1 min-w-0 m-4 mr-2 rounded-xl bg-paper text-ink shadow-2xl overflow-hidden flex flex-col">
+        <section className="flex-1 min-w-0 min-h-0 m-4 md:mr-2 max-md:mb-2 rounded-xl bg-paper text-ink shadow-2xl overflow-hidden flex flex-col">
           <div className="px-6 py-3 border-b border-paper-line flex items-center justify-between">
             <h1 className="font-[family-name:var(--font-display)] text-lg">
               Worksheet — The Power Rule
@@ -104,9 +104,9 @@ export function SessionShell() {
         </section>
 
         {/* Call rail */}
-        <aside className="w-64 shrink-0 m-4 ml-2 flex flex-col gap-3">
+        <aside className="md:w-64 shrink-0 m-4 md:ml-2 max-md:mt-2 flex md:flex-col gap-3 max-md:h-36">
           <div
-            className={`rounded-xl bg-board-deep border border-board-line aspect-video flex flex-col items-center justify-center gap-2 ${
+            className={`rounded-xl bg-board-deep border border-board-line md:aspect-video max-md:flex-1 flex flex-col items-center justify-center gap-2 ${
               live.studentSpeaking ? "speaking border-gold/60" : ""
             }`}
           >
@@ -115,7 +115,7 @@ export function SessionShell() {
             </div>
             <p className="text-xs text-chalk-dim">{studentLabel}</p>
           </div>
-          <div className="rounded-xl bg-board-deep border border-board-line aspect-video flex flex-col items-center justify-center gap-2">
+          <div className="rounded-xl bg-board-deep border border-board-line md:aspect-video max-md:flex-1 flex flex-col items-center justify-center gap-2">
             <div className="size-12 rounded-full bg-chalk/10 border border-chalk/30 flex items-center justify-center text-chalk font-[family-name:var(--font-display)] text-lg">
               You
             </div>
@@ -126,7 +126,7 @@ export function SessionShell() {
 
           <div
             ref={transcriptRef}
-            className="flex-1 rounded-xl bg-board-deep/60 border border-board-line p-3 overflow-y-auto"
+            className="flex-1 max-md:flex-[2] rounded-xl bg-board-deep/60 border border-board-line p-3 overflow-y-auto"
           >
             <p className="text-xs uppercase tracking-widest text-chalk-dim mb-2">
               Transcript
