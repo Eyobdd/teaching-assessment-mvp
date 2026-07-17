@@ -1,4 +1,5 @@
 import { POWER_RULE } from "@/content/power-rule";
+import { findGoal, findGoalEntry, seedGoalProfile } from "./goals";
 import type {
   Phase,
   PersonaId,
@@ -14,7 +15,10 @@ const PHASE_ORDER: Phase[] = [
   "wrap_up",
 ];
 
-export function createSession(persona: PersonaId): SessionState {
+export function createSession(
+  persona: PersonaId,
+  goalSeed = Date.now(),
+): SessionState {
   return {
     persona,
     phase: "briefing",
@@ -23,6 +27,8 @@ export function createSession(persona: PersonaId): SessionState {
     attempts: [],
     confusions: [],
     hintTopics: [],
+    goalSeed,
+    goalProfile: seedGoalProfile(POWER_RULE.goals, persona, goalSeed),
     events: [],
   };
 }
@@ -61,6 +67,16 @@ export function studentUnderstands(state: SessionState): boolean {
   return false;
 }
 
+export function blockingGoals(state: SessionState) {
+  return state.goalProfile.filter(
+    (entry) => entry.interaction === "surfaced",
+  );
+}
+
+export function hasBlockingGoals(state: SessionState): boolean {
+  return blockingGoals(state).length > 0;
+}
+
 function applySetPhase(state: SessionState, phase: Phase): SessionState {
   if (PHASE_ORDER.indexOf(phase) <= PHASE_ORDER.indexOf(state.phase)) {
     return withEvent(state, "rejected", `cannot move back to ${phase}`);
@@ -70,6 +86,13 @@ function applySetPhase(state: SessionState, phase: Phase): SessionState {
       state,
       "rejected",
       "worksheet locked until the student declares understanding",
+    );
+  }
+  if (phase === "worksheet" && hasBlockingGoals(state)) {
+    return withEvent(
+      state,
+      "rejected",
+      "worksheet locked until surfaced goals are addressed",
     );
   }
   return withEvent({ ...state, phase }, "phase_changed", phase);
@@ -109,6 +132,7 @@ function applyWriteAttempt(
 
 export function canAdvanceProblem(state: SessionState): boolean {
   if (state.phase !== "worksheet") return false;
+  if (hasBlockingGoals(state)) return false;
   const current = state.content.problems[state.currentProblemIndex];
   if (!current) return false;
   return state.attempts.some(
@@ -118,11 +142,10 @@ export function canAdvanceProblem(state: SessionState): boolean {
 
 export function advanceProblem(state: SessionState): SessionState {
   if (!canAdvanceProblem(state)) {
-    return withEvent(
-      state,
-      "rejected",
-      "teacher cannot advance until the current problem is correct",
-    );
+    const reason = hasBlockingGoals(state)
+      ? "teacher cannot advance until surfaced goals are addressed"
+      : "teacher cannot advance until the current problem is correct";
+    return withEvent(state, "rejected", reason);
   }
 
   const lastProblem =
@@ -142,6 +165,62 @@ export function advanceProblem(state: SessionState): SessionState {
   );
 }
 
+function applySurfaceGoal(
+  state: SessionState,
+  goalId: string,
+  confusion?: string,
+): SessionState {
+  const goal = findGoal(state.content.goals, goalId);
+  const entry = findGoalEntry(state.goalProfile, goalId);
+  if (!goal || !entry) {
+    return withEvent(state, "rejected", `unknown goal ${goalId}`);
+  }
+  if (entry.interaction === "resolved") {
+    return withEvent(state, "rejected", `${goalId} already resolved`);
+  }
+
+  const goalProfile = state.goalProfile.map((item) =>
+    item.goalId === goalId
+      ? { ...item, interaction: "surfaced" as const }
+      : item,
+  );
+  const next: SessionState = {
+    ...state,
+    goalProfile,
+    confusions: confusion ? [...state.confusions, confusion] : state.confusions,
+  };
+  return withEvent(
+    next,
+    "goal_surfaced",
+    confusion ? `${goalId}: ${confusion}` : goalId,
+  );
+}
+
+function applyResolveGoal(state: SessionState, goalId: string): SessionState {
+  const goal = findGoal(state.content.goals, goalId);
+  const entry = findGoalEntry(state.goalProfile, goalId);
+  if (!goal || !entry) {
+    return withEvent(state, "rejected", `unknown goal ${goalId}`);
+  }
+  if (entry.interaction === "unobserved") {
+    // Teacher addressed it before Sam named the gap — still counts as resolved.
+  }
+  if (entry.interaction === "resolved") {
+    return withEvent(state, "rejected", `${goalId} already resolved`);
+  }
+
+  const goalProfile = state.goalProfile.map((item) =>
+    item.goalId === goalId
+      ? { ...item, interaction: "resolved" as const }
+      : item,
+  );
+  return withEvent(
+    { ...state, goalProfile },
+    "goal_resolved",
+    goalId,
+  );
+}
+
 export function applyToolCall(
   state: SessionState,
   call: StudentToolCall,
@@ -150,6 +229,13 @@ export function applyToolCall(
     case "write_attempt":
       return applyWriteAttempt(state, call.problemId, call.answer);
     case "declare_understanding": {
+      if (call.understood && hasBlockingGoals(state)) {
+        return withEvent(
+          state,
+          "rejected",
+          "cannot declare understanding while surfaced goals are open",
+        );
+      }
       const next = call.understood
         ? state
         : {
@@ -170,5 +256,9 @@ export function applyToolCall(
         "hint_requested",
         call.topic,
       );
+    case "surface_goal":
+      return applySurfaceGoal(state, call.goalId, call.confusion);
+    case "resolve_goal":
+      return applyResolveGoal(state, call.goalId);
   }
 }

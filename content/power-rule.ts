@@ -4,6 +4,60 @@ export const POWER_RULE: WorksheetContent = {
   id: "power-rule-v1",
   title: "The Power Rule",
   subject: "Calculus I",
+  goals: [
+    {
+      id: "bring-exponent-down",
+      tier: "primary",
+      label: "Bring the exponent down",
+      description: "The old exponent becomes the new coefficient.",
+      relatedProblemIds: ["p1", "p2"],
+    },
+    {
+      id: "reduce-exponent",
+      tier: "primary",
+      label: "Reduce the exponent by one",
+      description: "After moving the exponent in front, subtract one from the power.",
+      relatedProblemIds: ["p1", "p2"],
+    },
+    {
+      id: "derivative-of-x",
+      tier: "primary",
+      label: "Derivative of x",
+      description: "d/dx of x is 1.",
+      relatedProblemIds: ["p3"],
+    },
+    {
+      id: "derivative-of-constant",
+      tier: "primary",
+      label: "Derivative of a constant",
+      description: "d/dx of a constant is 0.",
+      relatedProblemIds: ["p4"],
+    },
+    {
+      id: "what-is-a-derivative",
+      tier: "secondary",
+      label: "What a derivative is",
+      description: "A derivative measures instantaneous rate of change.",
+    },
+    {
+      id: "graphical-slope",
+      tier: "secondary",
+      label: "Graphical slope meaning",
+      description: "The derivative at a point is the slope of the tangent line.",
+    },
+    {
+      id: "why-power-rule",
+      tier: "secondary",
+      label: "Why the power rule works",
+      description: "A short intuition for why the rule looks the way it does.",
+    },
+    {
+      id: "notation-ddx",
+      tier: "secondary",
+      label: "d/dx notation",
+      description: "What the d/dx operator is asking for.",
+    },
+  ],
   problems: [
     {
       id: "p1",

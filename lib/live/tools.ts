@@ -18,7 +18,7 @@ export const STUDENT_TOOLS: FunctionDeclaration[] = [
   {
     name: "declare_understanding",
     description:
-      "After the teacher's high-level explanation, declare whether you understood it. If not, include your specific confusion.",
+      "After the teacher's high-level explanation, declare whether you understood it. If not, include your specific confusion. Do not declare understood while any surfaced goals are still open.",
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -34,13 +34,47 @@ export const STUDENT_TOOLS: FunctionDeclaration[] = [
   {
     name: "request_hint_topic",
     description:
-      "Record a topic you still need the teacher to explain (e.g. 'coefficients'). Use when you notice a gap in what they've taught.",
+      "Record a free-form topic you still need the teacher to explain. Prefer surface_goal when the gap matches a known goal id.",
     parameters: {
       type: Type.OBJECT,
       properties: {
         topic: { type: Type.STRING },
       },
       required: ["topic"],
+    },
+  },
+  {
+    name: "surface_goal",
+    description:
+      "Mark a learning goal as discovered/confused. Call this when a primary or secondary goal comes up and you do not securely understand it, or when the teacher's explanation exposes a gap. This blocks lesson progress until resolve_goal is called.",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        goalId: {
+          type: Type.STRING,
+          description: "Exact goal id from the goal list",
+        },
+        confusion: {
+          type: Type.STRING,
+          description: "Optional short confused question to ask out loud",
+        },
+      },
+      required: ["goalId"],
+    },
+  },
+  {
+    name: "resolve_goal",
+    description:
+      "Mark a goal as addressed after the teacher has clearly explained it and you now understand. Call this for both previously surfaced goals and goals the teacher proactively covered before you named them.",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        goalId: {
+          type: Type.STRING,
+          description: "Exact goal id from the goal list",
+        },
+      },
+      required: ["goalId"],
     },
   },
 ];
@@ -68,6 +102,20 @@ export function parseToolCall(
     case "request_hint_topic":
       if (typeof a.topic === "string") {
         return { tool: "request_hint_topic", topic: a.topic };
+      }
+      return null;
+    case "surface_goal":
+      if (typeof a.goalId === "string") {
+        return {
+          tool: "surface_goal",
+          goalId: a.goalId,
+          confusion: typeof a.confusion === "string" ? a.confusion : undefined,
+        };
+      }
+      return null;
+    case "resolve_goal":
+      if (typeof a.goalId === "string") {
+        return { tool: "resolve_goal", goalId: a.goalId };
       }
       return null;
     default:

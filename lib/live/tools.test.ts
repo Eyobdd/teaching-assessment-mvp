@@ -13,6 +13,20 @@ describe("parseToolCall (model boundary)", () => {
       tool: "request_hint_topic",
       topic: "exponents",
     });
+    expect(
+      parseToolCall("surface_goal", {
+        goalId: "bring-exponent-down",
+        confusion: "where does the 3 come from?",
+      }),
+    ).toEqual({
+      tool: "surface_goal",
+      goalId: "bring-exponent-down",
+      confusion: "where does the 3 come from?",
+    });
+    expect(parseToolCall("resolve_goal", { goalId: "reduce-exponent" })).toEqual({
+      tool: "resolve_goal",
+      goalId: "reduce-exponent",
+    });
   });
 
   it("rejects unknown tools and malformed arguments", () => {

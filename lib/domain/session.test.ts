@@ -173,3 +173,67 @@ describe("hints", () => {
     expect(s.hintTopics).toEqual(["coefficients", "negative exponents"]);
   });
 });
+
+describe("learning goals", () => {
+  it("seeds a deterministic mastery profile for the persona", () => {
+    const a = createSession("average", 42);
+    const b = createSession("average", 42);
+    expect(a.goalProfile).toEqual(b.goalProfile);
+    expect(a.goalProfile).toHaveLength(a.content.goals.length);
+    expect(a.goalProfile.every((entry) => entry.interaction === "unobserved")).toBe(
+      true,
+    );
+  });
+
+  it("blocks advancement while a goal is surfaced and unblocks after resolve", () => {
+    const s0 = inWorksheetPhase();
+    const p0 = s0.content.problems[0];
+    const answered = apply(s0, {
+      tool: "write_attempt",
+      problemId: p0.id,
+      answer: p0.answer,
+    });
+    expect(canAdvanceProblem(answered)).toBe(true);
+
+    const surfaced = apply(answered, {
+      tool: "surface_goal",
+      goalId: "why-power-rule",
+      confusion: "Why does that work?",
+    });
+    expect(canAdvanceProblem(surfaced)).toBe(false);
+    expect(advanceProblem(surfaced).currentProblemIndex).toBe(0);
+
+    const resolved = apply(surfaced, {
+      tool: "resolve_goal",
+      goalId: "why-power-rule",
+    });
+    expect(canAdvanceProblem(resolved)).toBe(true);
+    expect(advanceProblem(resolved).currentProblemIndex).toBe(1);
+  });
+
+  it("lets teachers resolve an unobserved goal they checked proactively", () => {
+    const s = apply(createSession("average", 7), {
+      tool: "resolve_goal",
+      goalId: "what-is-a-derivative",
+    });
+    const entry = s.goalProfile.find(
+      (item) => item.goalId === "what-is-a-derivative",
+    );
+    expect(entry?.interaction).toBe("resolved");
+    expect(s.events.at(-1)?.kind).toBe("goal_resolved");
+  });
+
+  it("rejects declaring understanding while a goal is still surfaced", () => {
+    const s = apply(
+      createSession("average", 9),
+      {
+        tool: "surface_goal",
+        goalId: "bring-exponent-down",
+        confusion: "Where does the 3 go?",
+      },
+      { tool: "declare_understanding", understood: true },
+    );
+    expect(s.events.at(-1)?.kind).toBe("rejected");
+    expect(studentUnderstands(s)).toBe(false);
+  });
+});

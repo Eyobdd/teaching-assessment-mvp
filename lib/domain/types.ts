@@ -2,6 +2,26 @@ export type PersonaId = "quick" | "average" | "struggling";
 
 export type Phase = "briefing" | "comprehension" | "worksheet" | "wrap_up";
 
+export type GoalTier = "primary" | "secondary";
+
+export type GoalInteractionState = "unobserved" | "surfaced" | "resolved";
+
+export type GoalMastery = "secure" | "fragile" | "misconception";
+
+export interface LearningGoal {
+  id: string;
+  tier: GoalTier;
+  label: string;
+  description: string;
+  relatedProblemIds?: string[];
+}
+
+export interface GoalProfileEntry {
+  goalId: string;
+  mastery: GoalMastery;
+  interaction: GoalInteractionState;
+}
+
 export interface Problem {
   id: string;
   prompt: string;
@@ -15,6 +35,7 @@ export interface WorksheetContent {
   id: string;
   title: string;
   subject: string;
+  goals: LearningGoal[];
   problems: Problem[];
 }
 
@@ -30,7 +51,9 @@ export interface Persona {
 export type StudentToolCall =
   | { tool: "write_attempt"; problemId: string; answer: string }
   | { tool: "declare_understanding"; understood: boolean; confusion?: string }
-  | { tool: "request_hint_topic"; topic: string };
+  | { tool: "request_hint_topic"; topic: string }
+  | { tool: "surface_goal"; goalId: string; confusion?: string }
+  | { tool: "resolve_goal"; goalId: string };
 
 export interface Attempt {
   problemId: string;
@@ -46,6 +69,8 @@ export interface SessionEvent {
     | "attempt_written"
     | "understanding_declared"
     | "hint_requested"
+    | "goal_surfaced"
+    | "goal_resolved"
     | "rejected";
   detail: string;
 }
@@ -59,5 +84,8 @@ export interface SessionState {
   attempts: Attempt[];
   confusions: string[];
   hintTopics: string[];
+  /** Seed that produced goalMastery for this attempt */
+  goalSeed: number;
+  goalProfile: GoalProfileEntry[];
   events: SessionEvent[];
 }
