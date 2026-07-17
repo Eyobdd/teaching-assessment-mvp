@@ -18,19 +18,13 @@ export function ConversationPanel({
   onViewportScroll,
 }: Props) {
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden">
-      <div className="px-1 pb-2">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/60">
-          Conversation
-        </p>
-      </div>
-
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <ScrollArea
         viewportRef={viewportRef}
         onViewportScroll={onViewportScroll}
         className="min-h-0 flex-1"
       >
-        <div aria-live="polite" className="px-1 py-3">
+        <div aria-live="polite" className="px-1 py-1">
           {transcript.length === 0 ? (
             <p className="max-w-[15rem] text-sm leading-6 text-foreground/65">
               {connected
@@ -38,7 +32,7 @@ export function ConversationPanel({
                 : "Start when you are ready. Your conversation will appear here."}
             </p>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-5">
               {transcript.map((entry, index) => (
                 <div key={index}>
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/65">
@@ -61,7 +55,7 @@ export function ConversationPanel({
       </ScrollArea>
 
       {error && (
-        <div className="mb-3 bg-destructive/10 px-3 py-2 text-sm text-foreground/75">
+        <div className="mt-2 bg-destructive/10 px-3 py-2 text-sm text-foreground/75">
           {error}
         </div>
       )}

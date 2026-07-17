@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  BookOpen,
-  LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PhoneOff,
-  RotateCcw,
-} from "lucide-react";
+import { BookOpen, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -30,24 +22,12 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   session: SessionState;
   studentLabel: string;
-  onRestart: () => void;
-  restartDisabled: boolean;
-  onEnd: () => void;
-  endDisabled: boolean;
-  endLabel: string;
-  leaveOnly: boolean;
 }
 
 function SidebarDetails({
   session,
   studentLabel,
-  onRestart,
-  restartDisabled,
-  onEnd,
-  endDisabled,
-  endLabel,
-  leaveOnly,
-}: Omit<Props, "open" | "onOpenChange">) {
+}: Pick<Props, "session" | "studentLabel">) {
   return (
     <>
       <div className="flex items-center gap-2">
@@ -86,31 +66,6 @@ function SidebarDetails({
           <dd className="mt-1">{studentLabel}</dd>
         </div>
       </dl>
-
-      <div className="mt-auto space-y-1 pt-8">
-        <button
-          type="button"
-          onClick={onRestart}
-          disabled={restartDisabled}
-          className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm text-foreground/75 transition-colors duration-150 hover:bg-white/8 hover:text-foreground disabled:pointer-events-none disabled:opacity-45"
-        >
-          <RotateCcw className="size-4" />
-          Restart lesson
-        </button>
-        <button
-          type="button"
-          onClick={onEnd}
-          disabled={endDisabled}
-          className="flex h-9 items-center gap-2 rounded-md px-2 text-sm text-foreground/75 transition-colors duration-150 hover:bg-white/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 disabled:pointer-events-none disabled:opacity-45"
-        >
-          {leaveOnly ? (
-            <LogOut className="size-4" />
-          ) : (
-            <PhoneOff className="size-4" />
-          )}
-          {endLabel}
-        </button>
-      </div>
     </>
   );
 }
@@ -120,90 +75,40 @@ export function SessionSidebar({
   onOpenChange,
   session,
   studentLabel,
-  onRestart,
-  restartDisabled,
-  onEnd,
-  endDisabled,
-  endLabel,
-  leaveOnly,
 }: Props) {
   return (
     <>
       <aside
         className={`hidden h-dvh shrink-0 flex-col overflow-hidden bg-sidebar-surface transition-[width] duration-200 lg:flex ${
-          open ? "w-60 p-4" : "w-14 items-center py-3"
+          open ? "w-60" : "w-14"
         }`}
       >
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onOpenChange(!open)}
-                className="shrink-0 text-foreground hover:bg-white/8 hover:text-foreground"
-              />
-            }
-          >
-            {open ? <PanelLeftClose /> : <PanelLeftOpen />}
-            <span className="sr-only">
+        <div className="flex h-12 shrink-0 items-center justify-end px-3">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onOpenChange(!open)}
+                  className="shrink-0 text-foreground hover:bg-white/8 hover:text-foreground"
+                />
+              }
+            >
+              {open ? <PanelLeftClose /> : <PanelLeftOpen />}
+              <span className="sr-only">
+                {open ? "Collapse sidebar" : "Expand sidebar"}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="right">
               {open ? "Collapse sidebar" : "Expand sidebar"}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            {open ? "Collapse sidebar" : "Expand sidebar"}
-          </TooltipContent>
-        </Tooltip>
+            </TooltipContent>
+          </Tooltip>
+        </div>
 
-        {open ? (
-          <div className="mt-5 flex min-h-0 flex-1 flex-col">
-            <SidebarDetails
-              session={session}
-              studentLabel={studentLabel}
-              onRestart={onRestart}
-              restartDisabled={restartDisabled}
-              onEnd={onEnd}
-              endDisabled={endDisabled}
-              endLabel={endLabel}
-              leaveOnly={leaveOnly}
-            />
-          </div>
-        ) : (
-          <div className="mt-auto flex flex-col gap-2">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={onRestart}
-                    disabled={restartDisabled}
-                    className="text-foreground/70 hover:bg-white/8 hover:text-foreground"
-                  />
-                }
-              >
-                <RotateCcw />
-                <span className="sr-only">Restart lesson</span>
-              </TooltipTrigger>
-              <TooltipContent side="right">Restart lesson</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={onEnd}
-                    disabled={endDisabled}
-                    className="text-foreground/70 hover:bg-white/8 hover:text-foreground"
-                  />
-                }
-              >
-                {leaveOnly ? <LogOut /> : <PhoneOff />}
-                <span className="sr-only">{endLabel}</span>
-              </TooltipTrigger>
-              <TooltipContent side="right">{endLabel}</TooltipContent>
-            </Tooltip>
+        {open && (
+          <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+            <SidebarDetails session={session} studentLabel={studentLabel} />
           </div>
         )}
       </aside>
@@ -231,20 +136,11 @@ export function SessionSidebar({
                 Session details
               </SheetTitle>
               <SheetDescription className="text-foreground/60">
-                Lesson controls and assessment context.
+                Assessment context for this lesson.
               </SheetDescription>
             </SheetHeader>
             <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
-              <SidebarDetails
-                session={session}
-                studentLabel={studentLabel}
-                onRestart={onRestart}
-                restartDisabled={restartDisabled}
-                onEnd={onEnd}
-                endDisabled={endDisabled}
-                endLabel={endLabel}
-                leaveOnly={leaveOnly}
-              />
+              <SidebarDetails session={session} studentLabel={studentLabel} />
             </div>
           </SheetContent>
         </Sheet>

@@ -32,7 +32,7 @@ export function LessonWorkspace({
 
   if (!worksheetOpen) {
     return (
-      <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
+      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16">
         <article className="mx-auto max-w-3xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 1 / Explain
@@ -139,7 +139,7 @@ export function LessonWorkspace({
     ).length;
 
     return (
-      <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
+      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16">
         <article className="mx-auto flex min-h-full max-w-3xl flex-col">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 3 / Reflect
@@ -199,7 +199,7 @@ export function LessonWorkspace({
   const openGoalConfusion = blockedByGoals;
 
   return (
-    <div className="h-full overflow-y-auto px-7 pb-24 pt-16 sm:px-12 sm:pb-24 sm:pt-10 lg:px-16">
+    <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16">
       <article className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
