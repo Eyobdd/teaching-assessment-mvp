@@ -6,6 +6,7 @@ import { PERSONAS } from "@/content/power-rule";
 import { SCORECARD_STORAGE_KEY } from "@/lib/client/storage";
 import type { PersonaId } from "@/lib/domain/types";
 import { useLiveSession } from "@/lib/live/useLiveSession";
+import { CanvasScrollbar } from "./CanvasScrollbar";
 import { ConversationPanel } from "./ConversationPanel";
 import { SamPresence } from "./SamPresence";
 import { SessionSidebar } from "./SessionSidebar";
@@ -56,6 +57,7 @@ export function SessionShell() {
   const live = useLiveSession(persona);
   const [assessing, setAssessing] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const lessonScrollRef = useRef<HTMLDivElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const keepTranscriptPinnedRef = useRef(true);
   const activity = ACTIVITY_COPY[live.activity];
@@ -69,6 +71,15 @@ export function SessionShell() {
     live.transcript.length > 0;
   const sessionFinished =
     live.activity === "ended" && live.transcript.length > 0;
+  const canvasContentKey = [
+    live.sessionState.phase,
+    live.sessionState.currentProblemIndex,
+    live.sessionState.attempts.length,
+    live.sessionState.confusions.length,
+    live.sessionState.goalProfile
+      .map((goal) => goal.interaction)
+      .join(","),
+  ].join(":");
   const endLabel = assessing
     ? "Scoring…"
     : live.sessionState.phase === "wrap_up"
@@ -133,12 +144,18 @@ export function SessionShell() {
       />
 
       <div className="relative flex min-w-0 flex-1 flex-col gap-6 p-6 pt-16 lg:min-h-0 lg:flex-row lg:px-12 lg:py-[72px]">
+        <CanvasScrollbar
+          viewportRef={lessonScrollRef}
+          contentKey={canvasContentKey}
+        />
+
         <section className="relative min-h-[60dvh] min-w-0 flex-1 overflow-hidden rounded-2xl bg-paper text-paper-ink lg:min-h-0">
           <LessonWorkspace
             session={live.sessionState}
             onContinue={live.continueToWorksheet}
             onAdvanceProblem={live.advanceToNextProblem}
             connected={connected}
+            viewportRef={lessonScrollRef}
           />
         </section>
 

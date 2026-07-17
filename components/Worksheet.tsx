@@ -1,4 +1,5 @@
 import { Check, X } from "lucide-react";
+import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
@@ -14,6 +15,7 @@ interface Props {
   onContinue: () => void;
   onAdvanceProblem: () => void;
   connected: boolean;
+  viewportRef: RefObject<HTMLDivElement | null>;
 }
 
 export function LessonWorkspace({
@@ -21,6 +23,7 @@ export function LessonWorkspace({
   onContinue,
   onAdvanceProblem,
   connected,
+  viewportRef,
 }: Props) {
   const worksheetOpen =
     session.phase === "worksheet" || session.phase === "wrap_up";
@@ -32,7 +35,11 @@ export function LessonWorkspace({
 
   if (!worksheetOpen) {
     return (
-      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16">
+      <div
+        id="lesson-canvas-viewport"
+        ref={viewportRef}
+        className="canvas-scroll-viewport h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16"
+      >
         <article className="mx-auto max-w-3xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 1 / Explain
@@ -139,7 +146,11 @@ export function LessonWorkspace({
     ).length;
 
     return (
-      <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16">
+      <div
+        id="lesson-canvas-viewport"
+        ref={viewportRef}
+        className="canvas-scroll-viewport h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16"
+      >
         <article className="mx-auto flex min-h-full max-w-3xl flex-col">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">
             Part 3 / Reflect
@@ -199,7 +210,11 @@ export function LessonWorkspace({
   const openGoalConfusion = blockedByGoals;
 
   return (
-    <div className="h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16">
+    <div
+      id="lesson-canvas-viewport"
+      ref={viewportRef}
+      className="canvas-scroll-viewport h-full overflow-y-auto px-7 pb-10 pt-16 sm:px-12 sm:pb-12 sm:pt-10 lg:px-16"
+    >
       <article className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/65">

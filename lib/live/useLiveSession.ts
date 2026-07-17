@@ -47,7 +47,7 @@ export function useLiveSession(persona: PersonaId) {
   const connectionIdRef = useRef(0);
 
   const [sessionState, setSessionState] = useState<SessionState>(() =>
-    createSession(persona),
+    createSession(persona, 0),
   );
   const stateRef = useRef<SessionState>(sessionState);
 
