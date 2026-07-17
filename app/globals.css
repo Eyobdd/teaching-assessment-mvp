@@ -155,6 +155,47 @@ body {
   }
 }
 
+@keyframes sam-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes sam-halo-pulse-strong {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+}
+
+.sam-halo-pulse {
+  animation: sam-halo-pulse 2.8s ease-in-out infinite;
+}
+
+.sam-halo-pulse-strong {
+  animation: sam-halo-pulse-strong 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sam-halo-pulse,
+  .sam-halo-pulse-strong {
+    animation: none;
+    opacity: 0.4;
+    transform: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
