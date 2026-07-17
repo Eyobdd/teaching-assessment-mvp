@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { applyToolCall, createSession } from "./session";
+import {
+  applyToolCall,
+  createSession,
+  openWorksheet,
+  studentUnderstands,
+} from "./session";
 import type { SessionState, StudentToolCall } from "./types";
 
 function apply(state: SessionState, ...calls: StudentToolCall[]): SessionState {
@@ -62,6 +67,30 @@ describe("comprehension check", () => {
       { tool: "set_phase", phase: "worksheet" },
     );
     expect(s.phase).toBe("comprehension");
+  });
+
+  it("uses the student's latest comprehension signal", () => {
+    const s = apply(
+      createSession("average"),
+      { tool: "declare_understanding", understood: true },
+      {
+        tool: "declare_understanding",
+        understood: false,
+        confusion: "I lost the exponent step.",
+      },
+    );
+
+    expect(studentUnderstands(s)).toBe(false);
+    expect(openWorksheet(s).phase).toBe("comprehension");
+  });
+
+  it("lets the teacher open the worksheet after Sam understands", () => {
+    const s = apply(createSession("average"), {
+      tool: "declare_understanding",
+      understood: true,
+    });
+
+    expect(openWorksheet(s).phase).toBe("worksheet");
   });
 });
 

@@ -3,21 +3,6 @@ import type { StudentToolCall } from "@/lib/domain/types";
 
 export const STUDENT_TOOLS: FunctionDeclaration[] = [
   {
-    name: "set_phase",
-    description:
-      "Move the session to the next phase. Phases in order: briefing, comprehension, worksheet, wrap_up. The worksheet is locked until you have declared understanding.",
-    parameters: {
-      type: Type.OBJECT,
-      properties: {
-        phase: {
-          type: Type.STRING,
-          enum: ["briefing", "comprehension", "worksheet", "wrap_up"],
-        },
-      },
-      required: ["phase"],
-    },
-  },
-  {
     name: "write_attempt",
     description:
       "Write your answer for the current worksheet problem on the shared worksheet. Call this every time you commit to an answer out loud, including wrong ones.",
@@ -66,16 +51,6 @@ export function parseToolCall(
 ): StudentToolCall | null {
   const a = args ?? {};
   switch (name) {
-    case "set_phase":
-      if (
-        a.phase === "briefing" ||
-        a.phase === "comprehension" ||
-        a.phase === "worksheet" ||
-        a.phase === "wrap_up"
-      ) {
-        return { tool: "set_phase", phase: a.phase };
-      }
-      return null;
     case "write_attempt":
       if (typeof a.problemId === "string" && typeof a.answer === "string") {
         return { tool: "write_attempt", problemId: a.problemId, answer: a.answer };

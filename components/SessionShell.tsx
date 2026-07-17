@@ -4,11 +4,48 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PERSONAS } from "@/content/power-rule";
-import { SCORECARD_STORAGE_KEY } from "./Scorecard";
+import { SCORECARD_STORAGE_KEY } from "@/lib/client/storage";
 import type { PersonaId } from "@/lib/domain/types";
 import { useLiveSession } from "@/lib/live/useLiveSession";
-import { DrawingCanvas } from "./DrawingCanvas";
-import { Worksheet } from "./Worksheet";
+import { LessonWorkspace } from "./Worksheet";
+
+const ACTIVITY_COPY = {
+  ready: {
+    label: "Ready when you are",
+    detail: "Start the lesson to meet Sam.",
+    color: "bg-ink/25",
+  },
+  connecting: {
+    label: "Bringing Sam in…",
+    detail: "Connecting voice and microphone.",
+    color: "bg-gold animate-pulse",
+  },
+  listening: {
+    label: "Sam is listening",
+    detail: "Explain the lesson out loud.",
+    color: "bg-ok",
+  },
+  thinking: {
+    label: "Sam is thinking",
+    detail: "They are processing your explanation.",
+    color: "bg-gold animate-pulse",
+  },
+  speaking: {
+    label: "Sam is speaking",
+    detail: "You can interrupt naturally.",
+    color: "bg-gold",
+  },
+  ended: {
+    label: "Session ended",
+    detail: "Start again whenever you are ready.",
+    color: "bg-ink/25",
+  },
+  error: {
+    label: "Sam could not join",
+    detail: "Check the message below and retry.",
+    color: "bg-alert",
+  },
+} as const;
 
 function asPersonaId(value: string | null): PersonaId {
   return value === "quick" || value === "struggling" ? value : "average";
@@ -23,6 +60,11 @@ export function SessionShell() {
   const live = useLiveSession(persona);
   const [assessing, setAssessing] = useState(false);
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const activity = ACTIVITY_COPY[live.activity];
+  const connected =
+    live.activity === "listening" ||
+    live.activity === "thinking" ||
+    live.activity === "speaking";
 
   async function endSession() {
     live.stop();
@@ -62,143 +104,209 @@ export function SessionShell() {
   }, [live.transcript]);
 
   return (
-    <main className="flex-1 flex flex-col h-dvh">
-      <header className="flex items-center justify-between px-5 py-3 border-b border-board-line">
+    <main className="flex min-h-dvh flex-1 flex-col bg-[#efede7] text-ink">
+      <header className="flex items-center justify-between border-b border-black/10 bg-paper px-5 py-3 sm:px-7">
         <Link
           href="/"
-          className="font-[family-name:var(--font-display)] text-xl text-chalk hover:text-gold transition-colors"
+          className="font-[family-name:var(--font-display)] text-2xl text-ink transition-colors hover:text-gold-deep"
         >
           Chalk
         </Link>
-        <p className="text-sm text-chalk-dim">
-          The Power Rule · teaching {studentLabel}
+        <div className="hidden items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink/40 sm:flex">
+          <span
+            className={
+              live.sessionState.phase === "briefing"
+                ? "text-ink"
+                : "text-ink/35"
+            }
+          >
+            Explain
+          </span>
+          <span>→</span>
+          <span
+            className={
+              live.sessionState.phase === "worksheet"
+                ? "text-ink"
+                : "text-ink/35"
+            }
+          >
+            Practice
+          </span>
+          <span>→</span>
+          <span
+            className={
+              live.sessionState.phase === "wrap_up"
+                ? "text-ink"
+                : "text-ink/35"
+            }
+          >
+            Reflect
+          </span>
+        </div>
+        <p className="text-sm text-ink/50">
+          {live.sessionState.content.title}
         </p>
       </header>
 
-      <div className="flex-1 flex max-md:flex-col min-h-0">
-        {/* Shared workspace */}
-        <section className="flex-1 min-w-0 min-h-0 m-4 md:mr-2 max-md:mb-2 rounded-xl bg-paper text-ink shadow-2xl overflow-hidden flex flex-col">
-          <div className="px-6 py-3 border-b border-paper-line flex items-center justify-between">
-            <h1 className="font-[family-name:var(--font-display)] text-lg">
-              Worksheet — The Power Rule
-            </h1>
-            <span className="text-xs uppercase tracking-widest text-ink/40">
-              shared workspace
+      <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-5 lg:p-5">
+        <section className="flex min-h-[560px] min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-black/10 bg-paper shadow-[0_18px_60px_rgba(27,32,25,0.08)]">
+          <div className="flex items-center justify-between border-b border-paper-line px-6 py-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">
+                Lesson workspace
+              </p>
+              <h1 className="mt-1 font-[family-name:var(--font-display)] text-xl">
+                {live.sessionState.content.title}
+              </h1>
+            </div>
+            <span className="rounded-full border border-paper-line bg-white/50 px-3 py-1.5 text-xs text-ink/45">
+              {live.sessionState.content.subject}
             </span>
           </div>
-          <div className="relative flex-1 min-h-0 flex flex-col">
-            {live.status === "live" ||
-            live.status === "ended" ||
-            live.sessionState.attempts.length > 0 ? (
-              <Worksheet session={live.sessionState} />
-            ) : (
-              <div className="flex-1 flex items-center justify-center text-ink/35 text-sm">
-                Worksheet appears here once the lesson starts.
-              </div>
-            )}
-            <DrawingCanvas
-              onFrame={live.sendFrame}
-              active={live.status === "live"}
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <LessonWorkspace
+              session={live.sessionState}
+              onContinue={live.continueToWorksheet}
+              connected={connected}
             />
           </div>
         </section>
 
-        {/* Call rail */}
-        <aside className="md:w-64 shrink-0 m-4 md:ml-2 max-md:mt-2 flex md:flex-col gap-3 max-md:h-36">
-          <div
-            className={`rounded-xl bg-board-deep border border-board-line md:aspect-video max-md:flex-1 flex flex-col items-center justify-center gap-2 ${
-              live.studentSpeaking ? "speaking border-gold/60" : ""
-            }`}
-          >
-            <div className="size-12 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold font-[family-name:var(--font-display)] text-lg">
-              S
+        <aside className="flex min-h-[560px] w-full shrink-0 flex-col overflow-hidden rounded-[24px] bg-board-deep text-chalk shadow-[0_18px_60px_rgba(27,32,25,0.16)] lg:w-[360px]">
+          <div className="border-b border-white/10 p-5">
+            <div className="flex items-center gap-4">
+              <div
+                className={`relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gold/15 font-[family-name:var(--font-display)] text-2xl text-gold ${
+                  live.studentSpeaking ? "speaking" : ""
+                }`}
+              >
+                S
+                <span
+                  className={`absolute -bottom-1 -right-1 size-3.5 rounded-full border-2 border-board-deep ${activity.color}`}
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-chalk">{studentLabel}</p>
+                <p className="mt-0.5 text-sm text-chalk-dim">
+                  {activity.label}
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-chalk-dim">{studentLabel}</p>
-          </div>
-          <div className="rounded-xl bg-board-deep border border-board-line md:aspect-video max-md:flex-1 flex flex-col items-center justify-center gap-2">
-            <div className="size-12 rounded-full bg-chalk/10 border border-chalk/30 flex items-center justify-center text-chalk font-[family-name:var(--font-display)] text-lg">
-              You
-            </div>
-            <p className="text-xs text-chalk-dim">
-              Teacher{live.muted ? " · muted" : ""}
+            <p className="mt-4 rounded-xl bg-white/[0.045] px-3.5 py-3 text-sm text-chalk-dim">
+              {activity.detail}
             </p>
           </div>
 
           <div
             ref={transcriptRef}
-            className="flex-1 max-md:flex-[2] rounded-xl bg-board-deep/60 border border-board-line p-3 overflow-y-auto"
+            className="min-h-56 flex-1 overflow-y-auto px-5 py-5"
           >
-            <p className="text-xs uppercase tracking-widest text-chalk-dim mb-2">
-              Transcript
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-chalk-dim/60">
+              Conversation
             </p>
             {live.transcript.length === 0 ? (
-              <p className="text-sm text-chalk-dim/70 italic">
-                {live.status === "live"
-                  ? "Say hi to Sam — you're live."
-                  : "The conversation will appear here."}
-              </p>
+              <div className="mt-6 rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center">
+                <p className="text-sm text-chalk-dim">
+                  {connected
+                    ? "Sam is joining the conversation…"
+                    : "Your conversation with Sam will appear here."}
+                </p>
+              </div>
             ) : (
-              <div className="space-y-2">
-                {live.transcript.map((entry, i) => (
-                  <p key={i} className="text-sm leading-snug">
-                    <span
-                      className={
-                        entry.role === "student" ? "text-gold" : "text-chalk-dim"
-                      }
+              <div className="mt-5 space-y-5">
+                {live.transcript.map((entry, index) => (
+                  <div key={index}>
+                    <p
+                      className={`text-xs font-semibold uppercase tracking-wider ${
+                        entry.role === "student"
+                          ? "text-gold"
+                          : "text-chalk-dim/60"
+                      }`}
                     >
-                      {entry.role === "student" ? "Sam" : "You"}:
-                    </span>{" "}
-                    <span className="text-chalk/90">{entry.text}</span>
-                  </p>
+                      {entry.role === "student" ? "Sam" : "You"}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-6 text-chalk/90">
+                      {entry.text}
+                    </p>
+                  </div>
                 ))}
               </div>
             )}
           </div>
 
           {live.error && (
-            <p className="text-xs text-alert bg-alert/10 border border-alert/30 rounded-lg p-2.5">
-              {live.error}
-            </p>
+            <div className="mx-5 mb-3 rounded-xl border border-alert/35 bg-alert/10 p-3 text-sm text-[#ffb6a3]">
+              <p className="font-semibold">Connection problem</p>
+              <p className="mt-1 opacity-85">{live.error}</p>
+            </div>
           )}
+
+          <div className="border-t border-white/10 p-4">
+            {connected && (
+              <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/[0.045] px-3 py-2.5">
+                <div className="flex h-5 items-end gap-1">
+                  {[1, 2, 3, 4, 5].map((bar) => (
+                    <span
+                      key={bar}
+                      className={`w-1 rounded-full transition-colors ${
+                        !live.muted && live.micLevel >= bar
+                          ? "bg-ok"
+                          : "bg-white/15"
+                      }`}
+                      style={{ height: `${7 + bar * 2}px` }}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs text-chalk-dim">
+                  {live.muted
+                    ? "Microphone muted"
+                    : live.micLevel > 0
+                      ? "We can hear you"
+                      : "Microphone on"}
+                </span>
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              {live.activity === "ready" ||
+              live.activity === "ended" ||
+              live.activity === "error" ? (
+                <button
+                  type="button"
+                  onClick={live.start}
+                  className="flex-1 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-deep"
+                >
+                  {live.activity === "error" ? "Try again" : "Start lesson"}
+                </button>
+              ) : live.activity === "connecting" ? (
+                <button
+                  type="button"
+                  disabled
+                  className="flex-1 rounded-full bg-gold/55 px-4 py-2.5 text-sm font-semibold text-ink"
+                >
+                  Connecting…
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={live.toggleMute}
+                  className="flex-1 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-chalk transition-colors hover:bg-white/10"
+                >
+                  {live.muted ? "Unmute" : "Mute"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={endSession}
+                disabled={assessing}
+                className="rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-chalk-dim transition-colors hover:border-alert/60 hover:text-[#ffb6a3] disabled:opacity-60"
+              >
+                {assessing ? "Scoring…" : "End"}
+              </button>
+            </div>
+          </div>
         </aside>
       </div>
-
-      {/* Control bar */}
-      <footer className="flex items-center justify-center gap-3 pb-5">
-        {live.status === "idle" || live.status === "error" ? (
-          <button
-            type="button"
-            onClick={live.start}
-            className="px-5 py-2.5 rounded-full bg-gold text-ink font-medium hover:bg-gold-deep transition-colors"
-          >
-            {live.status === "error" ? "Retry" : "Start lesson"}
-          </button>
-        ) : live.status === "connecting" ? (
-          <button
-            type="button"
-            disabled
-            className="px-5 py-2.5 rounded-full bg-gold/60 text-ink font-medium"
-          >
-            Connecting…
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={live.toggleMute}
-            className="px-5 py-2.5 rounded-full bg-board-deep border border-board-line text-chalk font-medium hover:border-chalk-dim transition-colors"
-          >
-            {live.muted ? "Unmute" : "Mute"}
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={endSession}
-          disabled={assessing}
-          className="px-5 py-2.5 rounded-full bg-alert/90 text-chalk font-medium hover:bg-alert transition-colors disabled:opacity-60"
-        >
-          {assessing ? "Scoring your teaching…" : "End session"}
-        </button>
-      </footer>
     </main>
   );
 }

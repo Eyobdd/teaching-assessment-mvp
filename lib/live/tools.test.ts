@@ -3,10 +3,6 @@ import { parseToolCall } from "./tools";
 
 describe("parseToolCall (model boundary)", () => {
   it("parses each student tool into a domain call", () => {
-    expect(parseToolCall("set_phase", { phase: "worksheet" })).toEqual({
-      tool: "set_phase",
-      phase: "worksheet",
-    });
     expect(
       parseToolCall("write_attempt", { problemId: "p1", answer: "3x^2" }),
     ).toEqual({ tool: "write_attempt", problemId: "p1", answer: "3x^2" });
@@ -21,7 +17,6 @@ describe("parseToolCall (model boundary)", () => {
 
   it("rejects unknown tools and malformed arguments", () => {
     expect(parseToolCall("rm_rf", {})).toBeNull();
-    expect(parseToolCall("set_phase", { phase: "recess" })).toBeNull();
     expect(parseToolCall("write_attempt", { problemId: "p1" })).toBeNull();
     expect(parseToolCall("declare_understanding", {})).toBeNull();
   });

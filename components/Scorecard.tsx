@@ -6,8 +6,7 @@ import {
   RUBRIC_DIMENSIONS,
   type TeachingAssessment,
 } from "@/lib/domain/rubric";
-
-export const SCORECARD_STORAGE_KEY = "chalk.assessment";
+import { SCORECARD_STORAGE_KEY } from "@/lib/client/storage";
 
 interface Stored {
   assessment?: TeachingAssessment;

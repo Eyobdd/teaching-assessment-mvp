@@ -7,7 +7,7 @@ Thesis: you only understand something when you can teach it.
 ## MVP scope
 
 - One fixed assessment: **The Power Rule** (Calculus I), 4 problems
-- Meet-style session UI: shared worksheet workspace + student/teacher tiles + transcript
+- Guided lesson workspace: explain the concept, wait for Sam's comprehension signal, then coach one worksheet problem at a time
 - Real-time voice via **Gemini Live API** (student speaks, listens, and acts on the worksheet through tools)
 - End-of-session teaching scorecard (clarity, scaffolding, diagnosis of misconceptions)
 

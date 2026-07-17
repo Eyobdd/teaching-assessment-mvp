@@ -8,13 +8,24 @@ import {
 } from "@google/genai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { POWER_RULE } from "@/content/power-rule";
-import { applyToolCall, createSession } from "@/lib/domain/session";
+import {
+  applyToolCall,
+  createSession,
+  openWorksheet,
+} from "@/lib/domain/session";
 import type { PersonaId, SessionState } from "@/lib/domain/types";
 import { startMicCapture, PcmPlayer, type MicCapture } from "./audio";
 import { buildStudentSystemPrompt } from "./prompt";
 import { parseToolCall, STUDENT_TOOLS } from "./tools";
 
-export type LiveStatus = "idle" | "connecting" | "live" | "ended" | "error";
+export type LiveActivity =
+  | "ready"
+  | "connecting"
+  | "listening"
+  | "thinking"
+  | "speaking"
+  | "ended"
+  | "error";
 
 export interface TranscriptEntry {
   role: "teacher" | "student";
@@ -22,11 +33,12 @@ export interface TranscriptEntry {
 }
 
 export function useLiveSession(persona: PersonaId) {
-  const [status, setStatus] = useState<LiveStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [studentSpeaking, setStudentSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [activity, setActivity] = useState<LiveActivity>("ready");
+  const [micLevel, setMicLevel] = useState(0);
 
   const sessionRef = useRef<Session | null>(null);
   const micRef = useRef<MicCapture | null>(null);
@@ -51,18 +63,27 @@ export function useLiveSession(persona: PersonaId) {
     [],
   );
 
-  const stop = useCallback(() => {
+  const cleanupMedia = useCallback(() => {
     micRef.current?.stop();
     micRef.current = null;
     playerRef.current?.close();
     playerRef.current = null;
-    sessionRef.current?.close();
-    sessionRef.current = null;
-    setStudentSpeaking(false);
-    setStatus((s) => (s === "error" ? s : "ended"));
   }, []);
 
-  useEffect(() => stop, [stop]);
+  const cleanup = useCallback(() => {
+    cleanupMedia();
+    sessionRef.current?.close();
+    sessionRef.current = null;
+  }, [cleanupMedia]);
+
+  const stop = useCallback(() => {
+    cleanup();
+    setStudentSpeaking(false);
+    setMicLevel(0);
+    setActivity((a) => (a === "error" ? a : "ended"));
+  }, [cleanup]);
+
+  useEffect(() => cleanup, [cleanup]);
 
   const handleToolCalls = useCallback((message: LiveServerMessage) => {
     const calls = message.toolCall?.functionCalls ?? [];
@@ -110,27 +131,42 @@ export function useLiveSession(persona: PersonaId) {
         return;
       }
       if (content?.inputTranscription?.text) {
+        setActivity("thinking");
         appendTranscript("teacher", content.inputTranscription.text);
       }
       if (content?.outputTranscription?.text) {
+        setActivity("speaking");
         appendTranscript("student", content.outputTranscription.text);
       }
       for (const part of content?.modelTurn?.parts ?? []) {
         if (part.inlineData?.data) {
+          setActivity("speaking");
           playerRef.current?.enqueue(part.inlineData.data);
         }
+      }
+      if (content?.turnComplete && !playerRef.current?.isPlaying()) {
+        setActivity("listening");
       }
     },
     [appendTranscript, handleToolCalls],
   );
 
   const start = useCallback(async () => {
-    setStatus("connecting");
+    setActivity("connecting");
     setError(null);
     stateRef.current = createSession(persona);
     setSessionState(stateRef.current);
     setTranscript([]);
     try {
+      const player = new PcmPlayer((speaking) => {
+        setStudentSpeaking(speaking);
+        setActivity(speaking ? "speaking" : "listening");
+      });
+      // This runs before any network await so browser autoplay policy treats
+      // the audio context as user-initiated.
+      await player.prepare();
+      playerRef.current = player;
+
       const res = await fetch("/api/live-token", { method: "POST" });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Could not create session token");
@@ -139,8 +175,6 @@ export function useLiveSession(persona: PersonaId) {
         apiKey: body.token,
         httpOptions: { apiVersion: "v1alpha" },
       });
-      playerRef.current = new PcmPlayer(setStudentSpeaking);
-
       const session = await ai.live.connect({
         model: body.model,
         config: {
@@ -153,30 +187,52 @@ export function useLiveSession(persona: PersonaId) {
         callbacks: {
           onmessage: handleMessage,
           onerror: (e: ErrorEvent) => {
-            setError(e.message);
-            setStatus("error");
+            setError(e.message || "Gemini Live connection failed");
+            setActivity("error");
+            cleanup();
           },
-          onclose: () => setStatus((s) => (s === "live" ? "ended" : s)),
+          onclose: () => {
+            cleanupMedia();
+            sessionRef.current = null;
+            setActivity((a) => (a === "error" ? a : "ended"));
+          },
         },
       });
       sessionRef.current = session;
 
-      micRef.current = await startMicCapture((data) => {
-        sessionRef.current?.sendRealtimeInput({
-          audio: { data, mimeType: "audio/pcm;rate=16000" },
-        });
+      let lastLevelUpdate = 0;
+      micRef.current = await startMicCapture(
+        (data) => {
+          sessionRef.current?.sendRealtimeInput({
+            audio: { data, mimeType: "audio/pcm;rate=16000" },
+          });
+        },
+        (level) => {
+          const now = performance.now();
+          if (now - lastLevelUpdate > 80) {
+            lastLevelUpdate = now;
+            const bars = Math.min(5, Math.ceil(level * 5));
+            setMicLevel((current) => (current === bars ? current : bars));
+          }
+        },
+      );
+      setActivity("listening");
+      session.sendRealtimeInput({
+        text: "The lesson has just started. Greet the teacher as Sam and ask them to explain the big idea of the power rule.",
       });
-      setStatus("live");
     } catch (e) {
+      cleanup();
       setError(e instanceof Error ? e.message : String(e));
-      setStatus("error");
-      stop();
+      setActivity("error");
     }
-  }, [persona, handleMessage, stop]);
+  }, [persona, handleMessage, cleanup, cleanupMedia]);
 
-  const sendFrame = useCallback((base64Jpeg: string) => {
+  const continueToWorksheet = useCallback(() => {
+    const next = openWorksheet(stateRef.current);
+    stateRef.current = next;
+    setSessionState(next);
     sessionRef.current?.sendRealtimeInput({
-      video: { data: base64Jpeg, mimeType: "image/jpeg" },
+      text: "The teacher pressed Continue. The first worksheet problem is now visible. Look at problem 1, think aloud, and ask the teacher how you should begin.",
     });
   }, []);
 
@@ -188,15 +244,16 @@ export function useLiveSession(persona: PersonaId) {
   }, []);
 
   return {
-    status,
     error,
     transcript,
     studentSpeaking,
     muted,
+    activity,
+    micLevel,
     sessionState,
     start,
     stop,
     toggleMute,
-    sendFrame,
+    continueToWorksheet,
   };
 }

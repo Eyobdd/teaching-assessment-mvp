@@ -51,17 +51,21 @@ function withEvent(
   };
 }
 
-function hasDeclaredUnderstanding(state: SessionState): boolean {
-  return state.events.some(
-    (e) => e.kind === "understanding_declared" && e.detail === "understood",
-  );
+export function studentUnderstands(state: SessionState): boolean {
+  for (let index = state.events.length - 1; index >= 0; index -= 1) {
+    const event = state.events[index];
+    if (event.kind === "understanding_declared") {
+      return event.detail === "understood";
+    }
+  }
+  return false;
 }
 
 function applySetPhase(state: SessionState, phase: Phase): SessionState {
   if (PHASE_ORDER.indexOf(phase) <= PHASE_ORDER.indexOf(state.phase)) {
     return withEvent(state, "rejected", `cannot move back to ${phase}`);
   }
-  if (phase === "worksheet" && !hasDeclaredUnderstanding(state)) {
+  if (phase === "worksheet" && !studentUnderstands(state)) {
     return withEvent(
       state,
       "rejected",
@@ -69,6 +73,14 @@ function applySetPhase(state: SessionState, phase: Phase): SessionState {
     );
   }
   return withEvent({ ...state, phase }, "phase_changed", phase);
+}
+
+export function openWorksheet(state: SessionState): SessionState {
+  let next = state;
+  if (next.phase === "briefing") {
+    next = applySetPhase(next, "comprehension");
+  }
+  return applySetPhase(next, "worksheet");
 }
 
 function applyWriteAttempt(

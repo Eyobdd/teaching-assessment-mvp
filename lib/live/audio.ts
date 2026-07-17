@@ -40,6 +40,7 @@ export interface MicCapture {
 
 export async function startMicCapture(
   onChunk: (base64Pcm: string) => void,
+  onLevel?: (level: number) => void,
 ): Promise<MicCapture> {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
@@ -55,7 +56,14 @@ export async function startMicCapture(
   const node = new AudioWorkletNode(ctx, "mic-capture");
   let muted = false;
   node.port.onmessage = (e: MessageEvent<Float32Array>) => {
-    if (!muted) onChunk(floatTo16BitPcmBase64(e.data));
+    if (muted) {
+      onLevel?.(0);
+      return;
+    }
+    onChunk(floatTo16BitPcmBase64(e.data));
+    let sum = 0;
+    for (const sample of e.data) sum += sample * sample;
+    onLevel?.(Math.min(1, Math.sqrt(sum / e.data.length) * 5));
   };
   source.connect(node);
 
@@ -80,8 +88,18 @@ export class PcmPlayer {
 
   constructor(private onSpeakingChange: (speaking: boolean) => void) {}
 
+  /**
+   * Must run directly from the Start button click. Creating/resuming the
+   * context after Gemini replies can be blocked by browser autoplay policy.
+   */
+  async prepare() {
+    this.ctx ??= new AudioContext({ sampleRate: 24000 });
+    await this.ctx.resume();
+  }
+
   enqueue(base64Pcm: string) {
     this.ctx ??= new AudioContext({ sampleRate: 24000 });
+    if (this.ctx.state === "suspended") void this.ctx.resume();
     const samples = base64ToFloat32(base64Pcm);
     const buffer = this.ctx.createBuffer(1, samples.length, 24000);
     buffer.copyToChannel(new Float32Array(samples), 0);
@@ -99,6 +117,10 @@ export class PcmPlayer {
       this.activeSources.delete(source);
       if (this.activeSources.size === 0) this.onSpeakingChange(false);
     };
+  }
+
+  isPlaying() {
+    return this.activeSources.size > 0;
   }
 
   /** Stop playback immediately (barge-in). */
