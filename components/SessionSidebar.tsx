@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -34,6 +35,7 @@ interface Props {
   onEnd: () => void;
   endDisabled: boolean;
   endLabel: string;
+  leaveOnly: boolean;
 }
 
 function SidebarDetails({
@@ -44,6 +46,7 @@ function SidebarDetails({
   onEnd,
   endDisabled,
   endLabel,
+  leaveOnly,
 }: Omit<Props, "open" | "onOpenChange">) {
   return (
     <>
@@ -100,7 +103,11 @@ function SidebarDetails({
           disabled={endDisabled}
           className="flex h-9 items-center gap-2 rounded-md px-2 text-sm text-foreground/75 transition-colors duration-150 hover:bg-white/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 disabled:pointer-events-none disabled:opacity-45"
         >
-          <PhoneOff className="size-4" />
+          {leaveOnly ? (
+            <LogOut className="size-4" />
+          ) : (
+            <PhoneOff className="size-4" />
+          )}
           {endLabel}
         </button>
       </div>
@@ -118,6 +125,7 @@ export function SessionSidebar({
   onEnd,
   endDisabled,
   endLabel,
+  leaveOnly,
 }: Props) {
   return (
     <>
@@ -157,6 +165,7 @@ export function SessionSidebar({
               onEnd={onEnd}
               endDisabled={endDisabled}
               endLabel={endLabel}
+              leaveOnly={leaveOnly}
             />
           </div>
         ) : (
@@ -190,7 +199,7 @@ export function SessionSidebar({
                   />
                 }
               >
-                <PhoneOff />
+                {leaveOnly ? <LogOut /> : <PhoneOff />}
                 <span className="sr-only">{endLabel}</span>
               </TooltipTrigger>
               <TooltipContent side="right">{endLabel}</TooltipContent>
@@ -234,6 +243,7 @@ export function SessionSidebar({
                 onEnd={onEnd}
                 endDisabled={endDisabled}
                 endLabel={endLabel}
+                leaveOnly={leaveOnly}
               />
             </div>
           </SheetContent>

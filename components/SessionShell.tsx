@@ -67,10 +67,14 @@ export function SessionShell() {
     connected ||
     live.activity === "connecting" ||
     live.transcript.length > 0;
+  const sessionFinished =
+    live.activity === "ended" && live.transcript.length > 0;
   const endLabel = assessing
     ? "Scoring…"
     : live.sessionState.phase === "wrap_up"
       ? "End session & view feedback"
+      : sessionFinished
+        ? "Get score"
       : sessionStarted
         ? "End session"
         : "Leave session";
@@ -131,51 +135,54 @@ export function SessionShell() {
         onEnd={endSession}
         endDisabled={assessing}
         endLabel={endLabel}
+        leaveOnly={!sessionStarted}
       />
 
-      <div className="relative flex min-w-0 flex-1 flex-col px-4 pb-8 pt-16 lg:min-h-0 lg:pt-4">
-        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <section className="relative min-h-[68dvh] min-w-0 overflow-hidden bg-paper text-paper-ink lg:min-h-0">
-              <LessonWorkspace
-                session={live.sessionState}
-                onContinue={live.continueToWorksheet}
-                onAdvanceProblem={live.advanceToNextProblem}
-                connected={connected}
-              />
-            </section>
-
-            <div className="grid min-h-[620px] min-w-0 grid-rows-[8rem_minmax(0,1fr)] gap-4 lg:min-h-0">
-              <SamPresence
-                speaking={live.studentSpeaking}
-                activityLabel={activity.label}
-                activityDotClass={activity.dot}
-                personaLabel={studentLabel}
-              />
-              <ConversationPanel
-                transcript={live.transcript}
-                connected={connected}
-                error={live.error}
-                viewportRef={transcriptRef}
-                onViewportScroll={updateTranscriptPin}
-              />
-            </div>
-        </div>
-
-          <div className="fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:absolute lg:bottom-1 lg:left-0 lg:right-[336px] lg:px-0">
-            <VoiceControlBar
-              activity={live.activity}
-              activityLabel={activity.label}
+      <div className="relative flex min-w-0 flex-1 flex-col px-4 pb-8 pt-16 lg:min-h-0 lg:px-5 lg:pt-5">
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
+          <section className="relative min-h-[68dvh] min-w-0 overflow-hidden bg-paper text-paper-ink lg:min-h-0">
+            <LessonWorkspace
+              session={live.sessionState}
+              onContinue={live.continueToWorksheet}
+              onAdvanceProblem={live.advanceToNextProblem}
               connected={connected}
-              muted={live.muted}
-              micLevel={live.micLevel}
-              assessing={assessing}
-              wrapUp={live.sessionState.phase === "wrap_up"}
-              endLabel={endLabel}
-              onStart={live.start}
-              onToggleMute={live.toggleMute}
-              onEnd={endSession}
+            />
+          </section>
+
+          <div className="grid min-h-[620px] min-w-0 grid-rows-[8rem_minmax(0,1fr)] gap-4 lg:min-h-0 lg:gap-5">
+            <SamPresence
+              speaking={live.studentSpeaking}
+              activityLabel={activity.label}
+              activityDotClass={activity.dot}
+              personaLabel={studentLabel}
+            />
+            <ConversationPanel
+              transcript={live.transcript}
+              connected={connected}
+              error={live.error}
+              viewportRef={transcriptRef}
+              onViewportScroll={updateTranscriptPin}
             />
           </div>
+        </div>
+
+        <div className="fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:absolute lg:bottom-1 lg:left-0 lg:right-[340px] lg:px-0">
+          <VoiceControlBar
+            activity={live.activity}
+            activityLabel={activity.label}
+            connected={connected}
+            muted={live.muted}
+            micLevel={live.micLevel}
+            assessing={assessing}
+            wrapUp={live.sessionState.phase === "wrap_up"}
+            sessionStarted={sessionStarted}
+            sessionFinished={sessionFinished}
+            endLabel={endLabel}
+            onStart={live.start}
+            onToggleMute={live.toggleMute}
+            onEnd={endSession}
+          />
+        </div>
       </div>
     </main>
   );
