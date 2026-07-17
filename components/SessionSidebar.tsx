@@ -1,6 +1,12 @@
 "use client";
 
-import { BookOpen, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  BookOpen,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -111,6 +117,22 @@ export function SessionSidebar({
             <SidebarDetails session={session} studentLabel={studentLabel} />
           </div>
         )}
+
+        <div
+          className={`mt-auto flex h-14 shrink-0 items-center ${
+            open ? "px-4" : "justify-center"
+          }`}
+        >
+          <div
+            aria-label="Profile"
+            className="flex items-center gap-2 text-foreground/70"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/8">
+              <UserRound className="size-4" />
+            </span>
+            {open && <span className="text-sm">Profile</span>}
+          </div>
+        </div>
       </aside>
 
       <div className="absolute left-2 top-2 z-30 lg:hidden">
@@ -141,6 +163,15 @@ export function SessionSidebar({
             </SheetHeader>
             <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
               <SidebarDetails session={session} studentLabel={studentLabel} />
+              <div
+                aria-label="Profile"
+                className="mt-auto flex items-center gap-2 text-foreground/70"
+              >
+                <span className="flex size-8 items-center justify-center rounded-full bg-white/8">
+                  <UserRound className="size-4" />
+                </span>
+                <span className="text-sm">Profile</span>
+              </div>
             </div>
           </SheetContent>
         </Sheet>

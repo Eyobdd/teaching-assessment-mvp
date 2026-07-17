@@ -9,10 +9,8 @@ import type { LiveActivity } from "@/lib/live/useLiveSession";
 
 interface Props {
   activity: LiveActivity;
-  activityLabel: string;
   connected: boolean;
   muted: boolean;
-  micLevel: number;
   assessing: boolean;
   wrapUp: boolean;
   sessionStarted: boolean;
@@ -25,10 +23,8 @@ interface Props {
 
 export function VoiceControlBar({
   activity,
-  activityLabel,
   connected,
   muted,
-  micLevel,
   assessing,
   wrapUp,
   sessionStarted,
@@ -41,6 +37,15 @@ export function VoiceControlBar({
   const canStart =
     activity === "ready" ||
     (!sessionStarted && (activity === "ended" || activity === "error"));
+  const connection = {
+    ready: { label: "Not connected", dot: "bg-white/30" },
+    connecting: { label: "Connecting…", dot: "animate-pulse bg-signal" },
+    listening: { label: "Connected", dot: "bg-signal" },
+    thinking: { label: "Connected", dot: "bg-signal" },
+    speaking: { label: "Connected", dot: "bg-signal" },
+    ended: { label: "Disconnected", dot: "bg-white/30" },
+    error: { label: "Connection unavailable", dot: "bg-destructive" },
+  }[activity];
 
   return (
     <div className="flex w-full flex-col gap-3">
@@ -65,36 +70,15 @@ export function VoiceControlBar({
           </TooltipContent>
         </Tooltip>
 
-        <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-white/8 px-3">
-          {sessionFinished ? (
-            <span
-              aria-live="polite"
-              className="truncate text-xs font-medium text-foreground/75"
-            >
-              Score ready
-            </span>
-          ) : canStart ? (
-            <span className="truncate text-xs text-foreground/65">
-              Ready when you are
-            </span>
-          ) : (
-            <>
-              <div className="flex h-4 items-end gap-0.5" aria-hidden="true">
-                {[1, 2, 3, 4, 5].map((bar) => (
-                  <span
-                    key={bar}
-                    className={`w-0.5 transition-colors duration-150 ${
-                      !muted && micLevel >= bar ? "bg-signal" : "bg-white/18"
-                    }`}
-                    style={{ height: `${3 + bar * 2}px` }}
-                  />
-                ))}
-              </div>
-              <span className="truncate text-xs text-foreground/65">
-                {activity === "connecting" ? "Connecting…" : activityLabel}
-              </span>
-            </>
-          )}
+        <div
+          aria-live="polite"
+          className="flex h-10 min-w-0 flex-1 items-center gap-2 px-1"
+        >
+          <span className={`size-1.5 shrink-0 rounded-full ${connection.dot}`} />
+          <span className="truncate text-xs text-foreground/65">
+            {connection.label}
+            {sessionFinished ? " · score ready" : ""}
+          </span>
         </div>
       </div>
 

@@ -132,7 +132,7 @@ export function SessionShell() {
         studentLabel={studentLabel}
       />
 
-      <div className="relative flex min-w-0 flex-1 flex-col gap-4 p-4 pt-14 lg:min-h-0 lg:flex-row lg:gap-4 lg:p-4">
+      <div className="relative flex min-w-0 flex-1 flex-col gap-6 p-6 pt-16 lg:min-h-0 lg:flex-row lg:p-6">
         <section className="relative min-h-[60dvh] min-w-0 flex-1 overflow-hidden rounded-2xl bg-paper text-paper-ink lg:min-h-0">
           <LessonWorkspace
             session={live.sessionState}
@@ -142,7 +142,7 @@ export function SessionShell() {
           />
         </section>
 
-        <aside className="flex min-h-[34rem] w-full shrink-0 flex-col gap-4 overflow-hidden lg:h-full lg:min-h-0 lg:w-[320px]">
+        <aside className="flex min-h-[34rem] w-full shrink-0 flex-col gap-6 overflow-hidden lg:h-full lg:min-h-0 lg:w-[320px]">
           <SamPresence
             speaking={live.studentSpeaking}
             activityLabel={activity.label}
@@ -150,7 +150,7 @@ export function SessionShell() {
             personaLabel={studentLabel}
           />
 
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden">
             <ConversationPanel
               transcript={live.transcript}
               connected={connected}
@@ -162,10 +162,8 @@ export function SessionShell() {
             <div className="shrink-0 pb-[env(safe-area-inset-bottom)]">
               <VoiceControlBar
                 activity={live.activity}
-                activityLabel={activity.label}
                 connected={connected}
                 muted={live.muted}
-                micLevel={live.micLevel}
                 assessing={assessing}
                 wrapUp={live.sessionState.phase === "wrap_up"}
                 sessionStarted={sessionStarted}
