@@ -167,6 +167,7 @@ export function SessionShell() {
             <LessonWorkspace
               session={live.sessionState}
               onContinue={live.continueToWorksheet}
+              onAdvanceProblem={live.advanceToNextProblem}
               connected={connected}
             />
           </div>

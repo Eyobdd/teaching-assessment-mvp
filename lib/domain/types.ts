@@ -43,6 +43,7 @@ export interface SessionEvent {
   at: number;
   kind:
     | "phase_changed"
+    | "problem_advanced"
     | "attempt_written"
     | "understanding_declared"
     | "hint_requested"

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  advanceProblem,
   applyToolCall,
+  canAdvanceProblem,
   createSession,
   openWorksheet,
   studentUnderstands,
@@ -95,7 +97,7 @@ describe("comprehension check", () => {
 });
 
 describe("worksheet attempts", () => {
-  it("records a correct attempt and moves to the next problem", () => {
+  it("records a correct attempt without moving to the next problem", () => {
     const s0 = inWorksheetPhase();
     const p0 = s0.content.problems[0];
     const s = apply(s0, {
@@ -106,7 +108,22 @@ describe("worksheet attempts", () => {
     expect(s.attempts).toEqual([
       { problemId: p0.id, answer: p0.answer, correct: true },
     ]);
-    expect(s.currentProblemIndex).toBe(1);
+    expect(s.currentProblemIndex).toBe(0);
+    expect(canAdvanceProblem(s)).toBe(true);
+  });
+
+  it("moves to the next problem only after teacher confirmation", () => {
+    const s0 = inWorksheetPhase();
+    const p0 = s0.content.problems[0];
+    const answered = apply(s0, {
+      tool: "write_attempt",
+      problemId: p0.id,
+      answer: p0.answer,
+    });
+
+    const advanced = advanceProblem(answered);
+    expect(advanced.currentProblemIndex).toBe(1);
+    expect(advanced.phase).toBe("worksheet");
   });
 
   it("keeps the current problem after a wrong attempt", () => {
@@ -119,6 +136,8 @@ describe("worksheet attempts", () => {
     });
     expect(s.attempts[0].correct).toBe(false);
     expect(s.currentProblemIndex).toBe(0);
+    expect(canAdvanceProblem(s)).toBe(false);
+    expect(advanceProblem(s).currentProblemIndex).toBe(0);
   });
 
   it("accepts formatting variations of a correct answer", () => {
@@ -144,12 +163,18 @@ describe("worksheet attempts", () => {
     expect(s.events.at(-1)?.kind).toBe("rejected");
   });
 
-  it("wraps up after the last problem is solved", () => {
+  it("wraps up only after the teacher confirms the solved last problem", () => {
     let s = inWorksheetPhase();
-    for (const p of s.content.problems) {
+    for (const [index, p] of s.content.problems.entries()) {
       s = apply(s, { tool: "write_attempt", problemId: p.id, answer: p.answer });
+      expect(s.phase).toBe("worksheet");
+      if (index < s.content.problems.length - 1) {
+        s = advanceProblem(s);
+      }
     }
-    expect(s.phase).toBe("wrap_up");
+
+    expect(s.phase).toBe("worksheet");
+    expect(advanceProblem(s).phase).toBe("wrap_up");
   });
 });
 

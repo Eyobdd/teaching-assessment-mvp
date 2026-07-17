@@ -100,16 +100,45 @@ function applyWriteAttempt(
   if (!correct) {
     return withEvent(next, "attempt_written", `${problemId}: wrong`);
   }
-  const lastProblem =
-    state.currentProblemIndex >= state.content.problems.length - 1;
   return withEvent(
-    {
-      ...next,
-      currentProblemIndex: state.currentProblemIndex + 1,
-      phase: lastProblem ? "wrap_up" : state.phase,
-    },
+    next,
     "attempt_written",
     `${problemId}: correct`,
+  );
+}
+
+export function canAdvanceProblem(state: SessionState): boolean {
+  if (state.phase !== "worksheet") return false;
+  const current = state.content.problems[state.currentProblemIndex];
+  if (!current) return false;
+  return state.attempts.some(
+    (attempt) => attempt.problemId === current.id && attempt.correct,
+  );
+}
+
+export function advanceProblem(state: SessionState): SessionState {
+  if (!canAdvanceProblem(state)) {
+    return withEvent(
+      state,
+      "rejected",
+      "teacher cannot advance until the current problem is correct",
+    );
+  }
+
+  const lastProblem =
+    state.currentProblemIndex >= state.content.problems.length - 1;
+  if (lastProblem) {
+    return withEvent(
+      { ...state, phase: "wrap_up" },
+      "phase_changed",
+      "wrap_up",
+    );
+  }
+
+  return withEvent(
+    { ...state, currentProblemIndex: state.currentProblemIndex + 1 },
+    "problem_advanced",
+    state.content.problems[state.currentProblemIndex + 1].id,
   );
 }
 

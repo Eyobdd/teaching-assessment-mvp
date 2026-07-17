@@ -1,5 +1,5 @@
 import type { SessionState } from "@/lib/domain/types";
-import { studentUnderstands } from "@/lib/domain/session";
+import { canAdvanceProblem, studentUnderstands } from "@/lib/domain/session";
 
 const BIG_IDE_BULLETS = [
   {
@@ -19,10 +19,16 @@ const BIG_IDE_BULLETS = [
 interface Props {
   session: SessionState;
   onContinue: () => void;
+  onAdvanceProblem: () => void;
   connected: boolean;
 }
 
-export function LessonWorkspace({ session, onContinue, connected }: Props) {
+export function LessonWorkspace({
+  session,
+  onContinue,
+  onAdvanceProblem,
+  connected,
+}: Props) {
   const worksheetOpen =
     session.phase === "worksheet" || session.phase === "wrap_up";
   const understood = studentUnderstands(session);
@@ -115,6 +121,9 @@ export function LessonWorkspace({ session, onContinue, connected }: Props) {
   const attempts = session.attempts.filter(
     (attempt) => attempt.problemId === visibleProblem.id,
   );
+  const readyForNextProblem = canAdvanceProblem(session);
+  const lastProblem =
+    session.currentProblemIndex === session.content.problems.length - 1;
 
   return (
     <div className="flex-1 overflow-y-auto px-7 py-7 sm:px-10 sm:py-9">
@@ -170,6 +179,21 @@ export function LessonWorkspace({ session, onContinue, connected }: Props) {
             </div>
           )}
         </div>
+        {readyForNextProblem && (
+          <div className="mt-5 flex flex-col gap-3 border-t border-paper-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink/55">
+              Sam has a correct answer. Keep probing, or confirm when you are
+              satisfied with their reasoning.
+            </p>
+            <button
+              type="button"
+              onClick={onAdvanceProblem}
+              className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper"
+            >
+              {lastProblem ? "Finish practice" : "Next question"}
+            </button>
+          </div>
+        )}
       </div>
       {session.phase === "wrap_up" && (
         <p className="mt-8 text-center font-[family-name:var(--font-display)] text-lg text-ink/60">

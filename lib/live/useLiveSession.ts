@@ -9,6 +9,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { POWER_RULE } from "@/content/power-rule";
 import {
+  advanceProblem,
   applyToolCall,
   createSession,
   openWorksheet,
@@ -236,6 +237,24 @@ export function useLiveSession(persona: PersonaId) {
     });
   }, []);
 
+  const advanceToNextProblem = useCallback(() => {
+    const next = advanceProblem(stateRef.current);
+    stateRef.current = next;
+    setSessionState(next);
+
+    if (next.phase === "wrap_up") {
+      sessionRef.current?.sendRealtimeInput({
+        text: "The teacher confirmed the final answer and finished practice. Briefly explain what you learned, including the power rule in your own words.",
+      });
+      return;
+    }
+
+    const problem = next.content.problems[next.currentProblemIndex];
+    sessionRef.current?.sendRealtimeInput({
+      text: `The teacher confirmed your reasoning and moved to ${problem.id}: ${problem.prompt}. Think aloud, then ask the teacher how you should approach it.`,
+    });
+  }, []);
+
   const toggleMute = useCallback(() => {
     setMuted((m) => {
       micRef.current?.setMuted(!m);
@@ -255,5 +274,6 @@ export function useLiveSession(persona: PersonaId) {
     stop,
     toggleMute,
     continueToWorksheet,
+    advanceToNextProblem,
   };
 }
