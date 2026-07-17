@@ -3,6 +3,30 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Menu,
+  Mic,
+  MicOff,
+  PhoneOff,
+  Play,
+  RotateCcw,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { PERSONAS } from "@/content/power-rule";
 import { SCORECARD_STORAGE_KEY } from "@/lib/client/storage";
 import type { PersonaId } from "@/lib/domain/types";
@@ -11,39 +35,32 @@ import { LessonWorkspace } from "./Worksheet";
 
 const ACTIVITY_COPY = {
   ready: {
-    label: "Ready when you are",
-    detail: "Start the lesson to meet Sam.",
-    color: "bg-ink/25",
+    label: "Ready",
+    dot: "bg-white/25",
   },
   connecting: {
-    label: "Bringing Sam in…",
-    detail: "Connecting voice and microphone.",
-    color: "bg-gold animate-pulse",
+    label: "Connecting",
+    dot: "animate-pulse bg-signal",
   },
   listening: {
-    label: "Sam is listening",
-    detail: "Explain the lesson out loud.",
-    color: "bg-ok",
+    label: "Listening",
+    dot: "bg-signal",
   },
   thinking: {
-    label: "Sam is thinking",
-    detail: "They are processing your explanation.",
-    color: "bg-gold animate-pulse",
+    label: "Thinking",
+    dot: "animate-pulse bg-signal/70",
   },
   speaking: {
-    label: "Sam is speaking",
-    detail: "You can interrupt naturally.",
-    color: "bg-gold",
+    label: "Speaking",
+    dot: "animate-pulse bg-signal",
   },
   ended: {
-    label: "Session ended",
-    detail: "Start again whenever you are ready.",
-    color: "bg-ink/25",
+    label: "Ended",
+    dot: "bg-white/25",
   },
   error: {
-    label: "Sam could not join",
-    detail: "Check the message below and retry.",
-    color: "bg-alert",
+    label: "Unavailable",
+    dot: "bg-destructive",
   },
 } as const;
 
@@ -112,66 +129,77 @@ export function SessionShell() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-1 flex-col bg-[#efede7] text-ink lg:h-dvh lg:overflow-hidden">
-      <header className="flex items-center justify-between border-b border-black/10 bg-paper px-5 py-3 sm:px-7">
-        <Link
-          href="/"
-          className="font-[family-name:var(--font-display)] text-2xl text-ink transition-colors hover:text-gold-deep"
-        >
-          Chalk
-        </Link>
-        <div className="hidden items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink/40 sm:flex">
-          <span
-            className={
-              live.sessionState.phase === "briefing"
-                ? "text-ink"
-                : "text-ink/35"
-            }
-          >
-            Explain
-          </span>
-          <span>→</span>
-          <span
-            className={
-              live.sessionState.phase === "worksheet"
-                ? "text-ink"
-                : "text-ink/35"
-            }
-          >
-            Practice
-          </span>
-          <span>→</span>
-          <span
-            className={
-              live.sessionState.phase === "wrap_up"
-                ? "text-ink"
-                : "text-ink/35"
-            }
-          >
-            Reflect
-          </span>
-        </div>
-        <p className="text-sm text-ink/50">
-          {live.sessionState.content.title}
-        </p>
-      </header>
-
-      <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-5 lg:p-5">
-        <section className="flex min-h-[560px] min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-black/10 bg-paper shadow-[0_18px_60px_rgba(27,32,25,0.08)]">
-          <div className="flex items-center justify-between border-b border-paper-line px-6 py-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">
-                Lesson workspace
-              </p>
-              <h1 className="mt-1 font-[family-name:var(--font-display)] text-xl">
-                {live.sessionState.content.title}
-              </h1>
-            </div>
-            <span className="rounded-full border border-paper-line bg-white/50 px-3 py-1.5 text-xs text-ink/45">
-              {live.sessionState.content.subject}
-            </span>
+    <main className="min-h-dvh overflow-x-hidden bg-canvas text-foreground lg:h-dvh lg:overflow-hidden">
+      <div className="grid min-h-dvh gap-3 p-3 lg:h-full lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="relative min-h-[68dvh] min-w-0 overflow-hidden rounded-sm bg-paper text-paper-ink lg:min-h-0">
+          <div className="absolute left-3 top-3 z-10">
+            <Sheet>
+              <SheetTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="bg-paper/85 text-paper-ink hover:bg-paper-line"
+                  />
+                }
+              >
+                <Menu />
+                <span className="sr-only">Open session details</span>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[300px] sm:max-w-[300px]">
+                <SheetHeader>
+                  <SheetTitle>Session details</SheetTitle>
+                  <SheetDescription>
+                    The controls kept outside your teaching workspace.
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="px-4">
+                  <Separator />
+                  <dl className="space-y-5 py-6 text-sm">
+                    <div>
+                      <dt className="text-muted-foreground">Lesson</dt>
+                      <dd className="mt-1 font-medium">
+                        {live.sessionState.content.title}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Phase</dt>
+                      <dd className="mt-1 capitalize">
+                        {live.sessionState.phase.replace("_", " ")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Student</dt>
+                      <dd className="mt-1">{studentLabel}</dd>
+                    </div>
+                  </dl>
+                  <Separator />
+                  <div className="space-y-2 py-6">
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      onClick={() => {
+                        live.stop();
+                        void live.start();
+                      }}
+                    >
+                      <RotateCcw />
+                      Restart lesson
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start"
+                      render={<Link href="/" />}
+                    >
+                      Exit to lobby
+                    </Button>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
-          <div className="relative flex min-h-0 flex-1 flex-col">
+
+          <div className="h-full">
             <LessonWorkspace
               session={live.sessionState}
               onContinue={live.continueToWorksheet}
@@ -179,144 +207,156 @@ export function SessionShell() {
               connected={connected}
             />
           </div>
+          <div
+            aria-hidden="true"
+            data-camera-anchor
+            className="pointer-events-none absolute bottom-4 left-4"
+          />
         </section>
 
-        <aside className="flex min-h-[560px] w-full shrink-0 flex-col overflow-hidden rounded-[24px] bg-board-deep text-chalk shadow-[0_18px_60px_rgba(27,32,25,0.16)] lg:w-[360px]">
-          <div className="border-b border-white/10 p-5">
-            <div className="flex items-center gap-4">
+        <aside className="flex min-h-[560px] min-w-0 flex-col bg-rail lg:min-h-0">
+          <div className="flex items-start justify-end px-4 pb-5 pt-4">
+            <div className="text-center">
               <div
-                className={`relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gold/15 font-[family-name:var(--font-display)] text-2xl text-gold ${
-                  live.studentSpeaking ? "speaking" : ""
+                className={`relative mx-auto flex size-14 items-center justify-center rounded-full border bg-white/[0.04] text-lg font-medium transition-[border-color,transform] duration-150 ${
+                  live.studentSpeaking
+                    ? "scale-105 border-signal"
+                    : "border-white/12"
                 }`}
               >
                 S
                 <span
-                  className={`absolute -bottom-1 -right-1 size-3.5 rounded-full border-2 border-board-deep ${activity.color}`}
+                  className={`absolute bottom-0 right-0 size-3 rounded-full border-2 border-rail ${activity.dot}`}
                 />
               </div>
-              <div className="min-w-0">
-                <p className="font-semibold text-chalk">{studentLabel}</p>
-                <p
-                  aria-live="polite"
-                  className="mt-0.5 text-sm text-chalk-dim"
-                >
-                  {activity.label}
-                </p>
-              </div>
+              <p className="mt-2 text-sm font-medium">Sam</p>
+              <p
+                aria-live="polite"
+                className="mt-0.5 text-xs text-foreground/45"
+              >
+                {activity.label}
+              </p>
             </div>
-            <p className="mt-4 rounded-xl bg-white/[0.045] px-3.5 py-3 text-sm text-chalk-dim">
-              {activity.detail}
-            </p>
           </div>
 
-          <div
-            ref={transcriptRef}
-            onScroll={updateTranscriptPin}
-            aria-live="polite"
-            className="min-h-56 max-h-80 flex-1 overflow-y-auto overscroll-contain px-5 py-5 lg:max-h-none"
+          <ScrollArea
+            viewportRef={transcriptRef}
+            onViewportScroll={updateTranscriptPin}
+            className="min-h-0 flex-1"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-chalk-dim/60">
-              Conversation
-            </p>
-            {live.transcript.length === 0 ? (
-              <div className="mt-6 rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center">
-                <p className="text-sm text-chalk-dim">
+            <div aria-live="polite" className="px-4 pb-6">
+              {live.transcript.length === 0 ? (
+                <p className="max-w-[15rem] text-sm leading-6 text-foreground/38">
                   {connected
-                    ? "Sam is joining the conversation…"
-                    : "Your conversation with Sam will appear here."}
+                    ? "Sam is joining the conversation."
+                    : "Start when you are ready. Your conversation will appear here."}
                 </p>
-              </div>
-            ) : (
-              <div className="mt-5 space-y-5">
-                {live.transcript.map((entry, index) => (
-                  <div key={index}>
-                    <p
-                      className={`text-xs font-semibold uppercase tracking-wider ${
-                        entry.role === "student"
-                          ? "text-gold"
-                          : "text-chalk-dim/60"
-                      }`}
-                    >
-                      {entry.role === "student" ? "Sam" : "You"}
-                    </p>
-                    <p className="mt-1.5 text-sm leading-6 text-chalk/90">
-                      {entry.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+              ) : (
+                <div className="space-y-6">
+                  {live.transcript.map((entry, index) => (
+                    <div key={index}>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/35">
+                        {entry.role === "student" ? "Sam" : "You"}
+                      </p>
+                      <p
+                        className={`mt-1.5 text-sm leading-6 ${
+                          entry.role === "student"
+                            ? "text-foreground/88"
+                            : "text-foreground/55"
+                        }`}
+                      >
+                        {entry.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </ScrollArea>
 
           {live.error && (
-            <div className="mx-5 mb-3 rounded-xl border border-alert/35 bg-alert/10 p-3 text-sm text-[#ffb6a3]">
-              <p className="font-semibold">Connection problem</p>
-              <p className="mt-1 opacity-85">{live.error}</p>
+            <div className="mx-4 mb-3 border-l-2 border-destructive px-3 py-1 text-sm text-foreground/65">
+              {live.error}
             </div>
           )}
 
           <div className="border-t border-white/10 p-4">
-            {connected && (
-              <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/[0.045] px-3 py-2.5">
-                <div className="flex h-5 items-end gap-1">
-                  {[1, 2, 3, 4, 5].map((bar) => (
-                    <span
-                      key={bar}
-                      className={`w-1 rounded-full transition-colors ${
-                        !live.muted && live.micLevel >= bar
-                          ? "bg-ok"
-                          : "bg-white/15"
-                      }`}
-                      style={{ height: `${7 + bar * 2}px` }}
-                    />
-                  ))}
-                </div>
-                <span className="text-xs text-chalk-dim">
-                  {live.muted
-                    ? "Microphone muted"
-                    : live.micLevel > 0
-                      ? "We can hear you"
-                      : "Microphone on"}
-                </span>
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs text-foreground/38">
+                {live.muted ? "Microphone off" : "Your microphone"}
+              </span>
+              <div className="flex h-4 items-end gap-0.5" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((bar) => (
+                  <span
+                    key={bar}
+                    className={`w-0.5 transition-colors duration-150 ${
+                      !live.muted && live.micLevel >= bar
+                        ? "bg-signal"
+                        : "bg-white/15"
+                    }`}
+                    style={{ height: `${3 + bar * 2}px` }}
+                  />
+                ))}
               </div>
-            )}
+            </div>
 
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               {live.activity === "ready" ||
               live.activity === "ended" ||
               live.activity === "error" ? (
-                <button
-                  type="button"
-                  onClick={live.start}
-                  className="flex-1 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-deep"
-                >
+                <Button className="flex-1" onClick={live.start}>
+                  <Play />
                   {live.activity === "error" ? "Try again" : "Start lesson"}
-                </button>
-              ) : live.activity === "connecting" ? (
-                <button
-                  type="button"
-                  disabled
-                  className="flex-1 rounded-full bg-gold/55 px-4 py-2.5 text-sm font-semibold text-ink"
-                >
-                  Connecting…
-                </button>
+                </Button>
               ) : (
-                <button
-                  type="button"
-                  onClick={live.toggleMute}
-                  className="flex-1 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-chalk transition-colors hover:bg-white/10"
-                >
-                  {live.muted ? "Unmute" : "Mute"}
-                </button>
+                <Button className="flex-1" disabled>
+                  {live.activity === "connecting"
+                    ? "Connecting…"
+                    : activity.label}
+                </Button>
               )}
-              <button
-                type="button"
-                onClick={endSession}
-                disabled={assessing}
-                className="rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-chalk-dim transition-colors hover:border-alert/60 hover:text-[#ffb6a3] disabled:opacity-60"
-              >
-                {assessing ? "Scoring…" : "End"}
-              </button>
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      disabled={!connected}
+                      onClick={live.toggleMute}
+                      className="border-white/15 bg-transparent text-foreground hover:bg-white/8 hover:text-foreground"
+                    />
+                  }
+                >
+                  {live.muted ? <MicOff /> : <Mic />}
+                  <span className="sr-only">
+                    {live.muted ? "Unmute" : "Mute"}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {live.muted ? "Unmute microphone" : "Mute microphone"}
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={endSession}
+                      disabled={assessing}
+                      className="border-white/15 bg-transparent text-foreground hover:border-destructive/70 hover:bg-destructive/10 hover:text-foreground"
+                    />
+                  }
+                >
+                  <PhoneOff />
+                  <span className="sr-only">End session</span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {assessing ? "Scoring session" : "End session"}
+                </TooltipContent>
+              </Tooltip>
             </div>
           </div>
         </aside>

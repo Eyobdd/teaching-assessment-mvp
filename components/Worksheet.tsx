@@ -1,3 +1,7 @@
+import { Check, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import type { SessionState } from "@/lib/domain/types";
 import { canAdvanceProblem, studentUnderstands } from "@/lib/domain/session";
 
@@ -35,82 +39,85 @@ export function LessonWorkspace({
 
   if (!worksheetOpen) {
     return (
-      <div className="flex-1 overflow-y-auto px-7 py-7 sm:px-10 sm:py-9">
-        <div className="mx-auto max-w-3xl">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink/45">
-            <span className="flex size-6 items-center justify-center rounded-full bg-ink text-paper">
-              1
-            </span>
-            Explain the big idea
-          </div>
+      <div className="h-full overflow-y-auto px-7 py-10 sm:px-12 lg:px-16">
+        <article className="mx-auto max-w-3xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/40">
+            Part 1 / Explain
+          </p>
+          <Progress
+            value={20}
+            aria-label="Lesson progress"
+            className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
+          />
 
-          <h2 className="mt-5 font-[family-name:var(--font-display)] text-3xl sm:text-4xl">
+          <h2 className="mt-10 text-3xl font-medium tracking-[-0.035em] text-paper-ink sm:text-4xl">
             What does the power rule do?
           </h2>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-ink/65">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-paper-ink/58">
             Teach Sam the idea before touching a problem. Use the notes below
-            as anchors—not a script. Sam will interrupt if something does not
+            as anchors, not a script. Sam will interrupt if something does not
             make sense.
           </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          <div className="mt-12">
             {BIG_IDE_BULLETS.map((item, index) => (
               <article
                 key={item.title}
-                className="rounded-2xl border border-paper-line bg-white/55 p-5"
+                className="grid gap-2 border-t border-paper-line py-5 sm:grid-cols-[3rem_1fr_1.15fr] sm:gap-5"
               >
-                <span className="text-xs font-semibold text-gold-deep">
+                <span className="font-mono text-xs text-paper-ink/35">
                   0{index + 1}
                 </span>
-                <h3 className="mt-3 font-semibold text-ink">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-ink/55">
+                <h3 className="text-sm font-medium text-paper-ink">
+                  {item.title}
+                </h3>
+                <p className="text-sm leading-6 text-paper-ink/52">
                   {item.detail}
                 </p>
               </article>
             ))}
+            <Separator />
           </div>
 
-          <div className="mt-8 rounded-2xl border border-paper-line bg-ink/[0.035] p-5">
+          <div className="mt-9">
             {!connected ? (
-              <p className="text-sm text-ink/55">
+              <p className="text-sm text-paper-ink/50">
                 Start the lesson when you are ready. Sam will greet you and ask
                 you to begin.
               </p>
             ) : understood ? (
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-ok">
-                    Sam thinks they understand
+                  <p className="flex items-center gap-2 text-sm font-medium text-paper-ink">
+                    <Check className="size-4" />
+                    Sam is ready for practice
                   </p>
-                  <p className="mt-1 text-sm text-ink/55">
-                    Move on when you are satisfied with the explanation.
+                  <p className="mt-1 text-sm text-paper-ink/50">
+                    Keep explaining or move on when you are satisfied.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={onContinue}
-                  className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform hover:-translate-y-0.5"
-                >
-                  Continue to question 1
-                </button>
+                <Button onClick={onContinue} size="lg">
+                  Move to practice
+                </Button>
               </div>
             ) : session.confusions.length > 0 ? (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-alert">
+                <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-destructive">
+                  <X className="size-3.5" />
                   Sam is still unsure
                 </p>
-                <p className="mt-2 font-[family-name:var(--font-display)] text-xl text-ink">
-                  “{session.confusions.at(-1)}”
+                <p className="mt-3 max-w-xl text-lg leading-7 text-paper-ink">
+                  &ldquo;{session.confusions.at(-1)}&rdquo;
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-ink/55">
+              <p className="text-sm text-paper-ink/50">
                 Explain these ideas in your own words. Sam will tell you when
                 they are ready to continue.
               </p>
             )}
           </div>
-        </div>
+        </article>
       </div>
     );
   }
@@ -126,16 +133,13 @@ export function LessonWorkspace({
     session.currentProblemIndex === session.content.problems.length - 1;
 
   return (
-    <div className="flex-1 overflow-y-auto px-7 py-7 sm:px-10 sm:py-9">
-      <div className="mx-auto max-w-3xl">
+    <div className="h-full overflow-y-auto px-7 py-10 sm:px-12 lg:px-16">
+      <article className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink/45">
-            <span className="flex size-6 items-center justify-center rounded-full bg-ink text-paper">
-              2
-            </span>
-            Work it out together
-          </div>
-          <span className="text-sm text-ink/45">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/40">
+            Part 2 / Practice
+          </p>
+          <span className="font-mono text-xs text-paper-ink/40">
             Question{" "}
             {Math.min(
               session.currentProblemIndex + 1,
@@ -144,62 +148,85 @@ export function LessonWorkspace({
             of {session.content.problems.length}
           </span>
         </div>
+        <Progress
+          value={
+            20 +
+            ((session.currentProblemIndex + (readyForNextProblem ? 1 : 0)) /
+              session.content.problems.length) *
+              70
+          }
+          aria-label="Lesson progress"
+          className="mt-4 max-w-28 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
+        />
 
-        <div className="mt-12 rounded-3xl border border-paper-line bg-white/60 px-7 py-10 text-center sm:px-12 sm:py-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">
-            Ask Sam how they would begin
+        <div className="mt-14 py-5 sm:py-9">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-ink/38">
+            Prompt
           </p>
-          <p className="mt-5 font-[family-name:var(--font-display)] text-4xl sm:text-5xl">
+          <p className="mt-5 text-4xl font-medium tracking-[-0.04em] text-paper-ink sm:text-5xl">
             {visibleProblem.prompt}
+          </p>
+          <p className="mt-5 text-sm text-paper-ink/48">
+            Ask Sam how they would begin. Probe the reasoning, not just the
+            answer.
           </p>
         </div>
 
-        <div className="mt-6 min-h-24 rounded-2xl border border-dashed border-paper-line p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-ink/40">
+        <Separator className="mt-8" />
+        <div className="min-h-28 py-6">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/38">
             Sam&apos;s work
           </p>
           {attempts.length === 0 ? (
-            <p className="mt-3 text-sm text-ink/45">
+            <p className="mt-4 text-sm text-paper-ink/42">
               Sam&apos;s attempt will appear here as they talk through it.
             </p>
           ) : (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-4 space-y-3">
               {attempts.map((attempt, index) => (
-                <span
+                <div
                   key={index}
-                  className={`rounded-lg border px-3 py-1.5 font-mono text-base ${
-                    attempt.correct
-                      ? "border-ok/50 bg-ok/10 text-ink"
-                      : "border-alert/35 bg-alert/5 text-alert line-through"
-                  }`}
+                  className="flex items-center gap-3 text-paper-ink"
                 >
-                  {attempt.answer}
-                </span>
+                  {attempt.correct ? (
+                    <Check className="size-4" />
+                  ) : (
+                    <X className="size-4 text-destructive" />
+                  )}
+                  <span
+                    className={`font-mono text-base ${
+                      attempt.correct ? "" : "text-paper-ink/40 line-through"
+                    }`}
+                  >
+                    {attempt.answer}
+                  </span>
+                </div>
               ))}
             </div>
           )}
         </div>
         {readyForNextProblem && (
-          <div className="mt-5 flex flex-col gap-3 border-t border-paper-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-ink/55">
+          <div className="flex flex-col gap-4 border-t border-paper-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-lg text-sm leading-6 text-paper-ink/52">
               Sam has a correct answer. Keep probing, or confirm when you are
               satisfied with their reasoning.
             </p>
-            <button
-              type="button"
-              onClick={onAdvanceProblem}
-              className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper"
-            >
+            <Button onClick={onAdvanceProblem} size="lg">
               {lastProblem ? "Finish practice" : "Next question"}
-            </button>
+            </Button>
           </div>
         )}
-      </div>
-      {session.phase === "wrap_up" && (
-        <p className="mt-8 text-center font-[family-name:var(--font-display)] text-lg text-ink/60">
-          Worksheet complete — wrap up with Sam, then end the session.
-        </p>
-      )}
+        {session.phase === "wrap_up" && (
+          <div className="mt-8 border-t border-paper-line pt-6">
+            <p className="text-sm font-medium text-paper-ink">
+              Practice complete
+            </p>
+            <p className="mt-1 text-sm text-paper-ink/50">
+              Ask Sam to summarize what they learned, then end the session.
+            </p>
+          </div>
+        )}
+      </article>
     </div>
   );
 }

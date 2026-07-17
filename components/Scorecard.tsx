@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import {
   RUBRIC_DIMENSIONS,
   type TeachingAssessment,
@@ -15,27 +19,30 @@ interface Stored {
 
 function ScoreBar({ value }: { value: number }) {
   return (
-    <div className="flex gap-1.5">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <div
-          key={i}
-          className={`h-2.5 w-8 rounded-sm ${
-            i <= value ? "bg-gold" : "bg-board-line"
-          }`}
-        />
-      ))}
+    <div className="flex w-40 items-center gap-3">
+      <Progress
+        value={value * 20}
+        aria-label={`${value} out of 5`}
+        className="flex-1 [&_[data-slot=progress-track]]:bg-paper-line [&_[data-slot=progress-indicator]]:bg-paper-ink"
+      />
+      <span className="w-8 font-mono text-xs text-paper-ink/45">{value}/5</span>
     </div>
   );
 }
 
-function List({ title, items, tone }: { title: string; items: string[]; tone: string }) {
+function List({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
-    <section>
-      <h2 className={`text-sm uppercase tracking-widest mb-2 ${tone}`}>{title}</h2>
-      <ul className="space-y-1.5 text-chalk/90 text-sm leading-relaxed list-disc pl-5">
+    <section className="grid gap-4 border-t border-paper-line py-7 sm:grid-cols-[9rem_1fr]">
+      <h2 className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/42">
+        {title}
+      </h2>
+      <ul className="space-y-2 text-sm leading-6 text-paper-ink/65">
         {items.map((item, i) => (
-          <li key={i}>{item}</li>
+          <li key={i} className="flex gap-3">
+            <span aria-hidden="true">—</span>
+            <span>{item}</span>
+          </li>
         ))}
       </ul>
     </section>
@@ -54,54 +61,56 @@ export function Scorecard() {
   const assessment = stored?.assessment;
 
   return (
-    <main className="flex-1 flex flex-col items-center px-6 py-14">
-      <div className="rise w-full max-w-xl">
-        <p className="font-[family-name:var(--font-display)] text-2xl text-chalk">
-          Chalk
-        </p>
-        <h1 className="font-[family-name:var(--font-display)] text-5xl text-chalk mt-6">
-          Your teaching scorecard
+    <main className="min-h-dvh bg-canvas px-3 py-3 text-paper-ink sm:px-6 sm:py-6">
+      <article className="mx-auto min-h-[calc(100dvh-3rem)] max-w-4xl bg-paper px-7 py-9 sm:px-12 sm:py-12">
+        <div className="flex items-center justify-between gap-5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-paper-ink/42">
+            Chalk / Teaching assessment
+          </p>
+          <Button variant="ghost" size="sm" render={<Link href="/" />}>
+            <ArrowLeft />
+            Lobby
+          </Button>
+        </div>
+        <Separator className="my-8" />
+        <h1 className="max-w-xl text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
+          Teaching scorecard
         </h1>
-
         {!assessment ? (
-          <div className="mt-8 border border-board-line rounded-lg p-6 bg-board-deep/60">
-            <p className="text-chalk-dim">
-              {stored?.error ??
-                "No assessment found. Finish a session to get scored."}
-            </p>
-          </div>
+          <p className="mt-8 max-w-xl text-paper-ink/55">
+            {stored?.error ??
+              "No assessment found. Finish a session to get scored."}
+          </p>
         ) : (
-          <div className="mt-10 space-y-10">
-            <p className="text-chalk-dim leading-relaxed">{assessment.summary}</p>
+          <div className="mt-10">
+            <p className="max-w-2xl text-base leading-7 text-paper-ink/62">
+              {assessment.summary}
+            </p>
 
-            <section className="space-y-4">
+            <section className="my-10 border-y border-paper-line">
               {RUBRIC_DIMENSIONS.map((dim) => (
-                <div key={dim.id} className="flex items-center justify-between gap-4">
-                  <p className="text-chalk/90">{dim.label}</p>
+                <div
+                  key={dim.id}
+                  className="flex items-center justify-between gap-6 border-b border-paper-line py-4 last:border-b-0"
+                >
+                  <p className="text-sm text-paper-ink/75">{dim.label}</p>
                   <ScoreBar value={assessment.scores[dim.id]} />
                 </div>
               ))}
             </section>
 
-            <List title="What worked" items={assessment.strengths} tone="text-ok" />
-            <List title="Gaps" items={assessment.gaps} tone="text-alert" />
-            <List
-              title="Practice next"
-              items={assessment.reteach}
-              tone="text-gold"
-            />
+            <List title="What worked" items={assessment.strengths} />
+            <List title="Gaps" items={assessment.gaps} />
+            <List title="Practice next" items={assessment.reteach} />
           </div>
         )}
 
-        <div className="mt-12 flex gap-3">
-          <Link
-            href="/"
-            className="px-5 py-2.5 rounded-full bg-gold text-ink font-medium hover:bg-gold-deep transition-colors"
-          >
+        <div className="mt-10">
+          <Button render={<Link href="/" />} size="lg">
             Teach again
-          </Link>
+          </Button>
         </div>
-      </div>
+      </article>
     </main>
   );
 }

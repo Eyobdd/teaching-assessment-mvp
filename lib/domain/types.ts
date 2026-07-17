@@ -28,7 +28,6 @@ export interface Persona {
 }
 
 export type StudentToolCall =
-  | { tool: "set_phase"; phase: Phase }
   | { tool: "write_attempt"; problemId: string; answer: string }
   | { tool: "declare_understanding"; understood: boolean; confusion?: string }
   | { tool: "request_hint_topic"; topic: string };

@@ -147,8 +147,6 @@ export function applyToolCall(
   call: StudentToolCall,
 ): SessionState {
   switch (call.tool) {
-    case "set_phase":
-      return applySetPhase(state, call.phase);
     case "write_attempt":
       return applyWriteAttempt(state, call.problemId, call.answer);
     case "declare_understanding": {

@@ -14,11 +14,11 @@ function apply(state: SessionState, ...calls: StudentToolCall[]): SessionState {
 }
 
 function inWorksheetPhase(): SessionState {
-  return apply(
-    createSession("average"),
-    { tool: "set_phase", phase: "comprehension" },
-    { tool: "declare_understanding", understood: true },
-    { tool: "set_phase", phase: "worksheet" },
+  return openWorksheet(
+    apply(
+      createSession("average"),
+      { tool: "declare_understanding", understood: true },
+    ),
   );
 }
 
@@ -30,19 +30,8 @@ describe("session lifecycle", () => {
     expect(s.content.problems.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("advances phases forward", () => {
-    const s = apply(createSession("average"), {
-      tool: "set_phase",
-      phase: "comprehension",
-    });
-    expect(s.phase).toBe("comprehension");
-  });
-
-  it("never moves phases backward", () => {
-    const s = apply(
-      inWorksheetPhase(),
-      { tool: "set_phase", phase: "briefing" },
-    );
+  it("never moves phases backward when a teacher command is repeated", () => {
+    const s = openWorksheet(inWorksheetPhase());
     expect(s.phase).toBe("worksheet");
   });
 });
@@ -51,7 +40,6 @@ describe("comprehension check", () => {
   it("records confusion when the student does not understand", () => {
     const s = apply(
       createSession("average"),
-      { tool: "set_phase", phase: "comprehension" },
       {
         tool: "declare_understanding",
         understood: false,
@@ -59,15 +47,11 @@ describe("comprehension check", () => {
       },
     );
     expect(s.confusions).toContain("Why does the exponent drop by one?");
-    expect(s.phase).toBe("comprehension");
+    expect(s.phase).toBe("briefing");
   });
 
   it("blocks the worksheet until the student declares understanding", () => {
-    const s = apply(
-      createSession("average"),
-      { tool: "set_phase", phase: "comprehension" },
-      { tool: "set_phase", phase: "worksheet" },
-    );
+    const s = openWorksheet(createSession("average"));
     expect(s.phase).toBe("comprehension");
   });
 
@@ -92,6 +76,7 @@ describe("comprehension check", () => {
       understood: true,
     });
 
+    expect(s.phase).toBe("briefing");
     expect(openWorksheet(s).phase).toBe("worksheet");
   });
 });
