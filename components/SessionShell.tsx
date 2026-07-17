@@ -124,7 +124,7 @@ export function SessionShell() {
   }
 
   return (
-    <main className="relative flex min-h-dvh overflow-x-hidden bg-canvas text-foreground lg:h-dvh lg:overflow-hidden">
+    <main className="session-shell-background relative flex min-h-dvh overflow-x-hidden text-foreground lg:h-dvh lg:overflow-hidden">
       <SessionSidebar
         open={sidebarOpen}
         onOpenChange={setSidebarOpen}
@@ -132,7 +132,7 @@ export function SessionShell() {
         studentLabel={studentLabel}
       />
 
-      <div className="relative flex min-w-0 flex-1 flex-col gap-6 p-6 pt-16 lg:min-h-0 lg:flex-row lg:p-6">
+      <div className="relative flex min-w-0 flex-1 flex-col gap-6 p-6 pt-16 lg:min-h-0 lg:flex-row lg:px-12 lg:py-[72px]">
         <section className="relative min-h-[60dvh] min-w-0 flex-1 overflow-hidden rounded-2xl bg-paper text-paper-ink lg:min-h-0">
           <LessonWorkspace
             session={live.sessionState}

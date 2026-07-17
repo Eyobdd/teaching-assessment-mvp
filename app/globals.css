@@ -40,6 +40,7 @@
   --canvas: #1d1d1c;
   --rail: #252523;
   --sidebar-surface: #262624;
+  --sidebar-glass: rgba(48, 48, 46, 0.68);
   --sam-surface: #292927;
   --control-surface: #151514;
   --paper: #f3f1eb;
@@ -52,6 +53,7 @@
   --color-canvas: var(--canvas);
   --color-rail: var(--rail);
   --color-sidebar-surface: var(--sidebar-surface);
+  --color-sidebar-glass: var(--sidebar-glass);
   --color-sam-surface: var(--sam-surface);
   --color-control-surface: var(--control-surface);
   --color-paper: var(--paper);
@@ -105,6 +107,21 @@ body {
   min-height: 100dvh;
   background: var(--background);
   color: var(--foreground);
+}
+
+.session-shell-background {
+  background:
+    radial-gradient(
+      circle at 0 18%,
+      rgba(200, 216, 182, 0.09),
+      transparent 28rem
+    ),
+    radial-gradient(
+      circle at 12% 92%,
+      rgba(255, 255, 255, 0.045),
+      transparent 24rem
+    ),
+    var(--canvas);
 }
 
 @layer base {
