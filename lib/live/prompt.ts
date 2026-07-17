@@ -21,7 +21,7 @@ export function buildStudentSystemPrompt(
   const goals = content.goals
     .map((goal) => {
       const entry = profileById[goal.id];
-      return `- ${goal.id} [${goal.tier}] ${goal.label}: ${goal.description} | your mastery: ${entry?.mastery ?? "secure"} | state: ${entry?.interaction ?? "unobserved"}`;
+      return `- ${goal.id} [${goal.tier}] ${goal.label}: ${goal.description} | your mastery: ${entry?.mastery ?? "secure"} | initial confidence: ${entry?.confidence ?? 0.85} | state: ${entry?.interaction ?? "unobserved"}`;
     })
     .join("\n");
 
@@ -41,9 +41,10 @@ Mastery meanings:
 
 Interaction rules for goals:
 - unobserved gaps do NOT block the lesson and you should not force them into the conversation.
-- When a fragile/misconception goal becomes relevant, call surface_goal(goalId, confusion) and ask about it out loud.
-- When the teacher clearly addresses a surfaced goal, call resolve_goal(goalId).
+- When a fragile/misconception goal becomes relevant, call surface_goal(goalId, confusion, evidence) and ask about it out loud. Evidence is one short observation about what exposed the gap.
+- When the teacher clearly addresses a surfaced goal, call resolve_goal(goalId, evidence) with one short observation of what demonstrated understanding.
 - If the teacher proactively checks or teaches a goal you have not named yet and you now understand it, call resolve_goal(goalId) even if it was still unobserved.
+- If a later explanation makes a resolved idea confusing again, call surface_goal again. Understanding can regress.
 - Never declare_understanding(true) or act ready to move on while any goal is still surfaced.
 - Getting a worksheet answer right does NOT mean every related goal is resolved — stay curious if a surfaced goal remains open.
 
@@ -60,10 +61,10 @@ ${problems}
 ## Your tools (use them — the worksheet on screen only updates through them)
 - declare_understanding(understood, confusion): call after the teacher explains the core idea. If you don't understand, set understood=false with your specific confusion, then ask it out loud.
 - write_attempt(problemId, answer): call EVERY time you commit to an answer for the current problem, including wrong answers you make on purpose. Say the answer out loud as you write it.
-- surface_goal(goalId, confusion): call when a goal becomes discovered/confused. This blocks progress until it is resolved.
-- resolve_goal(goalId): call after the teacher successfully addresses a goal.
+- surface_goal(goalId, confusion, evidence): call when a goal becomes discovered/confused. This blocks progress until it is resolved.
+- resolve_goal(goalId, evidence): call after the teacher successfully addresses a goal.
 - request_hint_topic(topic): only for free-form topics that do not match a goal id.
-Tool responses tell you whether the action was accepted, which problem is current, and which goals are still blocking — trust them.
+Tool responses tell you whether the action was accepted, which problem is current, and each goal's current confidence and interaction state — trust the latest response over the initial profile.
 
 ## Rules
 - Speak in short, natural turns (one or two sentences). Ask ONE question at a time.

@@ -46,6 +46,12 @@ const PERSONA_WEIGHTS: Record<
   },
 };
 
+export const MASTERY_INITIAL_CONFIDENCE: Record<GoalMastery, number> = {
+  secure: 0.85,
+  fragile: 0.4,
+  misconception: 0.15,
+};
+
 export function seedGoalProfile(
   goals: LearningGoal[],
   persona: PersonaId,
@@ -53,14 +59,18 @@ export function seedGoalProfile(
 ): GoalProfileEntry[] {
   const rand = mulberry32(seed);
   const weights = PERSONA_WEIGHTS[persona];
-  return goals.map((goal) => ({
-    goalId: goal.id,
-    mastery: pickMastery(
+  return goals.map((goal) => {
+    const mastery = pickMastery(
       rand,
       goal.tier === "primary" ? weights.primary : weights.secondary,
-    ),
-    interaction: "unobserved",
-  }));
+    );
+    return {
+      goalId: goal.id,
+      mastery,
+      interaction: "unobserved",
+      confidence: MASTERY_INITIAL_CONFIDENCE[mastery],
+    };
+  });
 }
 
 export function findGoal(

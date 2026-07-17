@@ -1,5 +1,6 @@
 import type { SessionState } from "./types";
 import type { TranscriptEntry } from "@/lib/live/useLiveSession";
+import { goalConfidenceTrajectory } from "./progress";
 
 export const RUBRIC_DIMENSIONS = [
   { id: "conceptualClarity", label: "Conceptual clarity" },
@@ -45,7 +46,19 @@ export function buildAssessmentPrompt(req: AssessmentRequest): string {
   const goals = req.session.content.goals
     .map((goal) => {
       const entry = req.session.goalProfile.find((item) => item.goalId === goal.id);
-      return `${goal.id} [${goal.tier}] ${goal.label} | mastery seed: ${entry?.mastery ?? "?"} | final state: ${entry?.interaction ?? "?"}`;
+      return `${goal.id} [${goal.tier}] ${goal.label} | mastery seed: ${entry?.mastery ?? "?"} | final confidence: ${entry?.confidence?.toFixed(2) ?? "?"} | final state: ${entry?.interaction ?? "?"}`;
+    })
+    .join("\n");
+  const trajectory = goalConfidenceTrajectory(req.session)
+    .map((event) => {
+      const context = [
+        `phase=${event.phase}`,
+        event.problemId ? `problem=${event.problemId}` : null,
+        event.evidence ? `evidence="${event.evidence}"` : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      return `${event.goalId}: ${event.from.toFixed(2)} → ${event.to.toFixed(2)} (${context})`;
     })
     .join("\n");
 
@@ -59,6 +72,9 @@ ${attempts || "(none)"}
 
 ## Learning goals and final interaction states
 ${goals || "(none)"}
+
+## Confidence trajectory
+${trajectory || "(no goal-specific evidence recorded)"}
 
 ## Session event log (tool actions, in order)
 ${req.session.events.map((e) => `${e.kind}: ${e.detail}`).join("\n") || "(none)"}
@@ -85,6 +101,8 @@ Critical scoring rules for gapCoverage and related commentary:
 - DO penalize goals that were surfaced (student confusion became visible) and left unresolved.
 - DO reward teachers who notice fragile understanding, ask confirmatory questions, and resolve goals.
 - Extra credit evidence: resolving a goal that was still unobserved because the teacher proactively checked a prerequisite.
+- Reward confidence that remains durable after later explanations; flag regressions that were surfaced and not repaired.
+- Confidence is supporting evidence, not a substitute for completing every worksheet problem.
 
 Be strict: 3 is competent, 5 is exceptional. If the session ended early or the teacher barely spoke, score what you saw and say so in the summary. Give concrete, quotable evidence in strengths/gaps where possible.`;
 }

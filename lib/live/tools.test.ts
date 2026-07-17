@@ -17,15 +17,37 @@ describe("parseToolCall (model boundary)", () => {
       parseToolCall("surface_goal", {
         goalId: "bring-exponent-down",
         confusion: "where does the 3 come from?",
+        evidence: "The explanation skipped the coefficient step.",
       }),
     ).toEqual({
       tool: "surface_goal",
       goalId: "bring-exponent-down",
       confusion: "where does the 3 come from?",
+      evidence: "The explanation skipped the coefficient step.",
+    });
+    expect(
+      parseToolCall("resolve_goal", {
+        goalId: "reduce-exponent",
+        evidence: "The teacher used x cubed as a concrete example.",
+      }),
+    ).toEqual({
+      tool: "resolve_goal",
+      goalId: "reduce-exponent",
+      evidence: "The teacher used x cubed as a concrete example.",
+    });
+  });
+
+  it("keeps legacy goal calls valid when evidence is omitted", () => {
+    expect(parseToolCall("surface_goal", { goalId: "bring-exponent-down" })).toEqual({
+      tool: "surface_goal",
+      goalId: "bring-exponent-down",
+      confusion: undefined,
+      evidence: undefined,
     });
     expect(parseToolCall("resolve_goal", { goalId: "reduce-exponent" })).toEqual({
       tool: "resolve_goal",
       goalId: "reduce-exponent",
+      evidence: undefined,
     });
   });
 

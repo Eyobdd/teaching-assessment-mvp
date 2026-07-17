@@ -58,6 +58,11 @@ export const STUDENT_TOOLS: FunctionDeclaration[] = [
           type: Type.STRING,
           description: "Optional short confused question to ask out loud",
         },
+        evidence: {
+          type: Type.STRING,
+          description:
+            "Optional short observation showing what the teacher said or what remains unclear",
+        },
       },
       required: ["goalId"],
     },
@@ -72,6 +77,11 @@ export const STUDENT_TOOLS: FunctionDeclaration[] = [
         goalId: {
           type: Type.STRING,
           description: "Exact goal id from the goal list",
+        },
+        evidence: {
+          type: Type.STRING,
+          description:
+            "Optional short observation showing why you now understand the goal",
         },
       },
       required: ["goalId"],
@@ -110,12 +120,17 @@ export function parseToolCall(
           tool: "surface_goal",
           goalId: a.goalId,
           confusion: typeof a.confusion === "string" ? a.confusion : undefined,
+          evidence: typeof a.evidence === "string" ? a.evidence : undefined,
         };
       }
       return null;
     case "resolve_goal":
       if (typeof a.goalId === "string") {
-        return { tool: "resolve_goal", goalId: a.goalId };
+        return {
+          tool: "resolve_goal",
+          goalId: a.goalId,
+          evidence: typeof a.evidence === "string" ? a.evidence : undefined,
+        };
       }
       return null;
     default:

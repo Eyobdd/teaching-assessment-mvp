@@ -4,6 +4,7 @@ import {
   applyToolCall,
   canAdvanceProblem,
   createSession,
+  GOAL_CONFIDENCE_DELTA,
   openWorksheet,
   studentUnderstands,
 } from "./session";
@@ -183,6 +184,7 @@ describe("learning goals", () => {
     expect(a.goalProfile.every((entry) => entry.interaction === "unobserved")).toBe(
       true,
     );
+    expect(a.goalProfile.every((entry) => entry.confidence >= 0)).toBe(true);
   });
 
   it("blocks advancement while a goal is surfaced and unblocks after resolve", () => {
@@ -220,7 +222,7 @@ describe("learning goals", () => {
       (item) => item.goalId === "what-is-a-derivative",
     );
     expect(entry?.interaction).toBe("resolved");
-    expect(s.events.at(-1)?.kind).toBe("goal_resolved");
+    expect(s.events.at(-1)?.kind).toBe("goal_confidence_changed");
   });
 
   it("rejects declaring understanding while a goal is still surfaced", () => {
@@ -235,5 +237,89 @@ describe("learning goals", () => {
     );
     expect(s.events.at(-1)?.kind).toBe("rejected");
     expect(studentUnderstands(s)).toBe(false);
+  });
+
+  it("records typed evidence and clamps confidence changes", () => {
+    const initial = createSession("average", 7);
+    const before = initial.goalProfile.find(
+      (entry) => entry.goalId === "bring-exponent-down",
+    )!;
+    const surfaced = apply(initial, {
+      tool: "surface_goal",
+      goalId: before.goalId,
+      evidence: "The teacher skipped why the exponent becomes a coefficient.",
+    });
+    const afterSurface = surfaced.goalProfile.find(
+      (entry) => entry.goalId === before.goalId,
+    )!;
+    expect(afterSurface.confidence).toBe(
+      Math.max(0, before.confidence + GOAL_CONFIDENCE_DELTA.surfaced),
+    );
+    expect(surfaced.events.at(-1)).toMatchObject({
+      kind: "goal_confidence_changed",
+      data: {
+        goalId: before.goalId,
+        from: before.confidence,
+        to: afterSurface.confidence,
+        evidence: "The teacher skipped why the exponent becomes a coefficient.",
+        phase: "briefing",
+      },
+    });
+
+    const resolved = apply(surfaced, {
+      tool: "resolve_goal",
+      goalId: before.goalId,
+      evidence: "The teacher connected the exponent to repeated multiplication.",
+    });
+    expect(
+      resolved.goalProfile.find((entry) => entry.goalId === before.goalId)
+        ?.confidence,
+    ).toBeCloseTo(
+      Math.min(1, afterSurface.confidence + GOAL_CONFIDENCE_DELTA.resolved),
+    );
+  });
+
+  it("re-surfaces a resolved goal, lowers confidence, and restores blocking", () => {
+    const initial = inWorksheetPhase();
+    const resolved = apply(initial, {
+      tool: "resolve_goal",
+      goalId: "bring-exponent-down",
+    });
+    const resolvedConfidence = resolved.goalProfile.find(
+      (entry) => entry.goalId === "bring-exponent-down",
+    )!.confidence;
+
+    const regressed = apply(resolved, {
+      tool: "surface_goal",
+      goalId: "bring-exponent-down",
+      confusion: "I thought the exponent stayed on the x.",
+    });
+    const entry = regressed.goalProfile.find(
+      (item) => item.goalId === "bring-exponent-down",
+    )!;
+    expect(entry.interaction).toBe("surfaced");
+    expect(entry.confidence).toBeLessThan(resolvedConfidence);
+    expect(canAdvanceProblem(regressed)).toBe(false);
+    expect(regressed.events.at(-1)?.data?.problemId).toBe("p1");
+  });
+
+  it("does not repeatedly change confidence for duplicate goal calls", () => {
+    const once = apply(createSession("average", 12), {
+      tool: "surface_goal",
+      goalId: "reduce-exponent",
+    });
+    const confidence = once.goalProfile.find(
+      (entry) => entry.goalId === "reduce-exponent",
+    )!.confidence;
+    const twice = apply(once, {
+      tool: "surface_goal",
+      goalId: "reduce-exponent",
+    });
+
+    expect(
+      twice.goalProfile.find((entry) => entry.goalId === "reduce-exponent")
+        ?.confidence,
+    ).toBe(confidence);
+    expect(twice.events.at(-1)?.kind).toBe("rejected");
   });
 });

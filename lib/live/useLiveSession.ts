@@ -128,9 +128,11 @@ export function useLiveSession(persona: PersonaId) {
             ? `${currentProblem.id}: ${currentProblem.prompt}`
             : "worksheet complete",
           blockingGoals: blocking,
-          goalProfile: after.goalProfile.map(
-            (entry) => `${entry.goalId}:${entry.mastery}:${entry.interaction}`,
-          ),
+          goalProfile: after.goalProfile.map((entry) => ({
+            goalId: entry.goalId,
+            interaction: entry.interaction,
+            confidence: entry.confidence,
+          })),
         },
       };
     });

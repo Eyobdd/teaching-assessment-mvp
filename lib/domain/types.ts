@@ -20,6 +20,8 @@ export interface GoalProfileEntry {
   goalId: string;
   mastery: GoalMastery;
   interaction: GoalInteractionState;
+  /** Mutable estimate from 0–1. Mastery remains the immutable session seed. */
+  confidence: number;
 }
 
 export interface Problem {
@@ -52,13 +54,22 @@ export type StudentToolCall =
   | { tool: "write_attempt"; problemId: string; answer: string }
   | { tool: "declare_understanding"; understood: boolean; confusion?: string }
   | { tool: "request_hint_topic"; topic: string }
-  | { tool: "surface_goal"; goalId: string; confusion?: string }
-  | { tool: "resolve_goal"; goalId: string };
+  | { tool: "surface_goal"; goalId: string; confusion?: string; evidence?: string }
+  | { tool: "resolve_goal"; goalId: string; evidence?: string };
 
 export interface Attempt {
   problemId: string;
   answer: string;
   correct: boolean;
+}
+
+export interface GoalConfidenceEventData {
+  goalId: string;
+  from: number;
+  to: number;
+  evidence?: string;
+  phase: Phase;
+  problemId?: string;
 }
 
 export interface SessionEvent {
@@ -71,8 +82,11 @@ export interface SessionEvent {
     | "hint_requested"
     | "goal_surfaced"
     | "goal_resolved"
+    | "goal_confidence_changed"
     | "rejected";
   detail: string;
+  /** Present for goal_confidence_changed; kept typed instead of encoded in detail. */
+  data?: GoalConfidenceEventData;
 }
 
 export interface SessionState {

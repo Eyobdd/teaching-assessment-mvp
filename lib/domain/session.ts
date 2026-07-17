@@ -1,6 +1,7 @@
 import { POWER_RULE } from "@/content/power-rule";
 import { findGoal, findGoalEntry, seedGoalProfile } from "./goals";
 import type {
+  GoalConfidenceEventData,
   Phase,
   PersonaId,
   SessionEvent,
@@ -14,6 +15,11 @@ const PHASE_ORDER: Phase[] = [
   "worksheet",
   "wrap_up",
 ];
+
+export const GOAL_CONFIDENCE_DELTA = {
+  surfaced: -0.15,
+  resolved: 0.2,
+} as const;
 
 export function createSession(
   persona: PersonaId,
@@ -50,11 +56,45 @@ function withEvent(
   state: SessionState,
   kind: SessionEvent["kind"],
   detail: string,
+  data?: GoalConfidenceEventData,
 ): SessionState {
   return {
     ...state,
-    events: [...state.events, { at: Date.now(), kind, detail }],
+    events: [...state.events, { at: Date.now(), kind, detail, ...(data ? { data } : {}) }],
   };
+}
+
+function changeGoalConfidence(
+  state: SessionState,
+  goalId: string,
+  delta: number,
+  evidence?: string,
+): SessionState {
+  const entry = findGoalEntry(state.goalProfile, goalId);
+  if (!entry) return state;
+
+  const from = entry.confidence;
+  const to = Math.round(Math.min(1, Math.max(0, from + delta)) * 100) / 100;
+  const goalProfile = state.goalProfile.map((item) =>
+    item.goalId === goalId ? { ...item, confidence: to } : item,
+  );
+  const currentProblem =
+    state.phase === "worksheet"
+      ? state.content.problems[state.currentProblemIndex]
+      : undefined;
+  return withEvent(
+    { ...state, goalProfile },
+    "goal_confidence_changed",
+    `${goalId}: ${from.toFixed(2)} → ${to.toFixed(2)}`,
+    {
+      goalId,
+      from,
+      to,
+      evidence,
+      phase: state.phase,
+      problemId: currentProblem?.id,
+    },
+  );
 }
 
 export function studentUnderstands(state: SessionState): boolean {
@@ -169,14 +209,15 @@ function applySurfaceGoal(
   state: SessionState,
   goalId: string,
   confusion?: string,
+  evidence?: string,
 ): SessionState {
   const goal = findGoal(state.content.goals, goalId);
   const entry = findGoalEntry(state.goalProfile, goalId);
   if (!goal || !entry) {
     return withEvent(state, "rejected", `unknown goal ${goalId}`);
   }
-  if (entry.interaction === "resolved") {
-    return withEvent(state, "rejected", `${goalId} already resolved`);
+  if (entry.interaction === "surfaced") {
+    return withEvent(state, "rejected", `${goalId} already surfaced`);
   }
 
   const goalProfile = state.goalProfile.map((item) =>
@@ -189,14 +230,24 @@ function applySurfaceGoal(
     goalProfile,
     confusions: confusion ? [...state.confusions, confusion] : state.confusions,
   };
-  return withEvent(
+  const surfaced = withEvent(
     next,
     "goal_surfaced",
     confusion ? `${goalId}: ${confusion}` : goalId,
   );
+  return changeGoalConfidence(
+    surfaced,
+    goalId,
+    GOAL_CONFIDENCE_DELTA.surfaced,
+    evidence ?? confusion,
+  );
 }
 
-function applyResolveGoal(state: SessionState, goalId: string): SessionState {
+function applyResolveGoal(
+  state: SessionState,
+  goalId: string,
+  evidence?: string,
+): SessionState {
   const goal = findGoal(state.content.goals, goalId);
   const entry = findGoalEntry(state.goalProfile, goalId);
   if (!goal || !entry) {
@@ -214,10 +265,16 @@ function applyResolveGoal(state: SessionState, goalId: string): SessionState {
       ? { ...item, interaction: "resolved" as const }
       : item,
   );
-  return withEvent(
+  const resolved = withEvent(
     { ...state, goalProfile },
     "goal_resolved",
     goalId,
+  );
+  return changeGoalConfidence(
+    resolved,
+    goalId,
+    GOAL_CONFIDENCE_DELTA.resolved,
+    evidence,
   );
 }
 
@@ -257,8 +314,8 @@ export function applyToolCall(
         call.topic,
       );
     case "surface_goal":
-      return applySurfaceGoal(state, call.goalId, call.confusion);
+      return applySurfaceGoal(state, call.goalId, call.confusion, call.evidence);
     case "resolve_goal":
-      return applyResolveGoal(state, call.goalId);
+      return applyResolveGoal(state, call.goalId, call.evidence);
   }
 }
